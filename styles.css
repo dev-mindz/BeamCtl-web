@@ -74,7 +74,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      height: 48px;
+      height: 64px;
     }
 
     .topbar h1 {
@@ -106,7 +106,7 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      height: 34px;
+      height: 32px;
       padding: 0 14px;
       border-radius: 999px;
       font-size: 0.875rem;
@@ -146,10 +146,11 @@
     .dot.green { background: var(--green); }
     .dot.warn { background: var(--warn); }
     .dot.red { background: var(--red); }
+    .dot.unassigned { background: var(--outline-var); }
 
     .power-btn {
-      width: 42px;
-      height: 42px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       border: none;
       cursor: pointer;
@@ -187,7 +188,7 @@
     /* Now Card */
     .now-card {
       background: var(--surface);
-      border-radius: 20px;
+      border-radius: 16px;
       padding: 14px 16px;
       display: flex;
       align-items: center;
@@ -228,13 +229,13 @@
 
     .lamp-grid {
       display: grid;
-      gap: 12px;
+      gap: 8px;
       width: 100%;
     }
 
     .lamp-tile {
       background: var(--surface-high);
-      border-radius: 24px;
+      border-radius: 28px;
       padding: 12px;
       min-height: 185px;
       position: relative;
@@ -267,8 +268,8 @@
     }
 
     .tile-edit {
-      width: 36px;
-      height: 36px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       border: none;
       background: transparent;
@@ -276,7 +277,7 @@
       display: grid;
       place-items: center;
       cursor: pointer;
-      margin: -6px -4px 0 0;
+      margin: -8px -8px 0 0;
       touch-action: manipulation;
     }
 
@@ -340,7 +341,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      height: 44px;
+      height: 48px;
     }
 
     .sel-count {
@@ -366,7 +367,7 @@
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      margin-top: 4px;
+      margin-top: 8px;
     }
 
     .sec-title {
@@ -382,7 +383,7 @@
 
     .seg-row {
       display: grid;
-      gap: 8px;
+      gap: 2px;
     }
 
     .seg-4 { grid-template-columns: repeat(4, 1fr); }
@@ -390,10 +391,10 @@
     .seg-2 { grid-template-columns: repeat(2, 1fr); }
 
     .seg-btn {
-      height: 54px;
-      border-radius: 18px;
+      height: 56px;
+      border-radius: 8px;
       border: none;
-      background: var(--surface-high);
+      background: var(--surface-highest);
       color: var(--text);
       font-size: 0.95rem;
       font-weight: 500;
@@ -406,16 +407,41 @@
       position: relative;
       padding: 0 8px;
       touch-action: manipulation;
+      transition: border-radius 0.2s;
     }
 
     #ctButtons .seg-btn,
     #brButtons .seg-btn {
-      touch-action: none;
+      touch-action: pan-y;
+    }
+
+    .seg-btn:first-child {
+      border-radius: 999px 8px 8px 999px;
+    }
+
+    .seg-btn:last-child {
+      border-radius: 8px 999px 999px 8px;
+    }
+
+    .seg-btn.active {
+      border-radius: 999px;
     }
 
     .seg-btn.pill {
       border-radius: 999px;
-      height: 46px;
+      height: 48px;
+    }
+
+    .seg-btn.pill:not(.active):not(:first-child):not(:last-child) {
+      border-radius: 8px;
+    }
+
+    .seg-btn.pill:first-child:not(.active) {
+      border-radius: 999px 8px 8px 999px;
+    }
+
+    .seg-btn.pill:last-child:not(.active) {
+      border-radius: 8px 999px 999px 8px;
     }
 
     .seg-btn.active {
@@ -430,8 +456,8 @@
 
     /* Dice Pips for Presets */
     .pips {
-      width: 24px;
-      height: 24px;
+      width: 20px;
+      height: 20px;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       grid-template-rows: repeat(3, 1fr);
@@ -443,6 +469,12 @@
       height: 5px;
       border-radius: 50%;
       background: currentColor;
+    }
+
+    .preset-empty .pip {
+      background: transparent;
+      border: 1px solid currentColor;
+      opacity: 0.38;
     }
 
     .preset-badge {
@@ -457,21 +489,25 @@
 
     /* Slider Container */
     .slider-box {
-      background: var(--surface-high);
-      border-radius: 18px;
-      padding: 10px 14px;
       display: flex;
       align-items: center;
-      gap: 12px;
-      height: 54px;
+      height: 48px;
     }
 
     .slider-box input[type="range"] {
       flex: 1;
       accent-color: var(--accent);
-      height: 28px;
+      width: 100%;
+      height: 48px;
       margin: 0;
-      touch-action: pan-x;
+      touch-action: pan-y;
+    }
+
+    .slider-ends {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 0.75rem;
     }
 
     .inline-slider {
@@ -493,13 +529,13 @@
       background: linear-gradient(
         90deg,
         var(--slider-tint, var(--accent)),
-        color-mix(in srgb, var(--slider-tint, var(--accent)) 48%, var(--surface-high))
+        color-mix(in srgb, var(--slider-tint, var(--accent)) 25%, var(--surface-high))
       );
       pointer-events: none;
     }
 
     .color-slider {
-      background: linear-gradient(90deg, #F8FAFC 0%, #FACC15 100%);
+      background: linear-gradient(90deg, #EAF2FF 0%, #FACC15 100%);
     }
 
     .color-slider .inline-slider-fill {
@@ -508,13 +544,13 @@
 
     .inline-slider-thumb {
       position: absolute;
-      bottom: 8px;
+      top: 0;
       left: 50%;
       z-index: 1;
-      width: 3px;
-      height: 9px;
+      width: 6px;
+      height: 100%;
       border-radius: 999px;
-      background: #111111;
+      background: rgba(0, 0, 0, 0.75);
       transform: translateX(-50%);
       pointer-events: none;
     }
@@ -544,7 +580,7 @@
       margin: 0;
       opacity: 0;
       cursor: ew-resize;
-      touch-action: none;
+      touch-action: pan-y;
     }
 
     .slider-val {
@@ -601,12 +637,12 @@
     .fx-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+      gap: 8px;
     }
 
     .fx-tile {
-      height: 86px;
-      border-radius: 22px;
+      height: 96px;
+      border-radius: 32px;
       border: none;
       background: var(--surface-high);
       color: var(--text);
@@ -629,6 +665,7 @@
     .fx-tile.active {
       background: var(--accent);
       color: var(--on-accent);
+      border-radius: 16px;
     }
 
     .fx-tile:disabled {
@@ -672,7 +709,7 @@
     /* Setup Cards */
     .card {
       background: var(--surface);
-      border-radius: 20px;
+      border-radius: 16px;
       padding: 16px;
       display: flex;
       flex-direction: column;
@@ -702,7 +739,7 @@
 
     .dev-row {
       background: var(--surface);
-      border-radius: 20px;
+      border-radius: 16px;
       padding: 16px;
       display: flex;
       flex-direction: column;
@@ -814,6 +851,29 @@
     .lamp-grid.is-animating .lamp-tile,
     .lamp-grid.is-animating .bulb-icon {
       transition: none;
+    }
+
+    #viewMain {
+      gap: 8px;
+    }
+
+    #viewMain .grid-wrap {
+      margin: 12px 0 0;
+    }
+
+    #viewMain .sec-head {
+      margin-top: 8px;
+    }
+
+    #viewMain #presetRow + .sec-head,
+    #viewMain #ctButtons + .sec-head,
+    #viewMain #ctSliderWrap + .sec-head {
+      margin-top: 16px;
+    }
+
+    #viewMain #brButtons + .action-row,
+    #viewMain #brSliderWrap + .action-row {
+      margin-top: 16px;
     }
 
     @media (max-width: 360px) {

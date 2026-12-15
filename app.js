@@ -1136,7 +1136,7 @@ function renderNowAndGridOnly() {
   }
   const swatch = document.getElementById('nowSwatch');
   swatch.style.background = dispBright > 0 ? lampColorCss(dispColor) : 'var(--surface-highest)';
-  swatch.style.opacity = dispBright > 0 ? (0.3 + 0.7 * (dispBright / 100)) : 1;
+  swatch.style.opacity = dispBright > 0 ? (0.25 + 0.75 * (dispBright / 100)) : 1;
 
   const grid = document.getElementById('lampGrid');
   grid.style.gridTemplateColumns = `repeat(${appState.cols}, 1fr)`;
@@ -1163,7 +1163,7 @@ function renderNowAndGridOnly() {
       tile.style.background = 'var(--surface-high)';
     }
 
-    const dotClass = !assigned ? '' : (link?.state === 'READY' ? 'green' : (link?.state === 'CONNECTING' ? 'warn' : 'red'));
+    const dotClass = !assigned ? 'unassigned' : (link?.state === 'READY' ? 'green' : (link?.state === 'CONNECTING' ? 'warn' : 'red'));
     tile.querySelector('.dot').className = 'dot ' + dotClass;
     tile.querySelector('.tile-br').textContent = isOn ? `${Math.round(br)}%` : '';
 
@@ -1238,6 +1238,7 @@ function renderAll() {
   appState.slots.forEach((slot, i) => {
     const tile = grid.children[i];
     tile.querySelector('.tile-name').textContent = slot.name;
+    tile.querySelector('.tile-name').style.color = slot.deviceId ? 'var(--text)' : 'var(--muted)';
     tile.querySelector('.tile-sub').textContent = slot.deviceId ? '' : 'Not assigned';
   });
 
@@ -1269,7 +1270,7 @@ function renderAll() {
   for (let n = 0; n < 4; n++) {
     const p = appState.presets[n];
     const btn = document.createElement('button');
-    btn.className = 'seg-btn';
+    btn.className = 'seg-btn' + (p ? '' : ' preset-empty');
     btn.disabled = locked;
     if (p && p.states[0]) {
       const c = lampColorCss(p.states[0].color);
