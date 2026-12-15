@@ -1791,11 +1791,18 @@ function renderAll() {
   }
 
   const fState = getSlotState(focusIndex());
-  document.querySelectorAll('#ctButtons .seg-btn').forEach(b => {
-    b.disabled = locked;
-    const active = Math.abs(Number(b.dataset.ct) - fState.color) < 1;
-    b.classList.toggle('active', active);
-    b.setAttribute('aria-pressed', String(active));
+  const colorButtons = Array.from(document.querySelectorAll('#ctButtons .seg-btn'));
+  const nearestColor = colorButtons.reduce((nearest, button) => {
+    const value = Number(button.dataset.ct);
+    return Math.abs(value - fState.color) < Math.abs(nearest - fState.color) ? value : nearest;
+  }, Number(colorButtons[0]?.dataset.ct ?? 100));
+  colorButtons.forEach(button => {
+    button.disabled = locked;
+    const value = Number(button.dataset.ct);
+    const active = value === nearestColor;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+    button.querySelector('span').textContent = `${kelvinOf(active ? fState.color : value)}K`;
   });
   const brightnessButtons = Array.from(document.querySelectorAll('#brButtons .seg-btn'));
   brightnessButtons.forEach(button => { button.disabled = locked; });
@@ -1804,9 +1811,11 @@ function renderAll() {
     return Math.abs(value - fState.brightness) < Math.abs(nearest - fState.brightness) ? value : nearest;
   }, Number(brightnessButtons[0]?.dataset.br ?? 100));
   brightnessButtons.forEach(button => {
-    const active = Number(button.dataset.br) === nearestBrightness;
+    const value = Number(button.dataset.br);
+    const active = value === nearestBrightness;
     button.classList.toggle('active', active);
     button.setAttribute('aria-pressed', String(active));
+    button.textContent = `${active ? Math.round(fState.brightness) : value}%`;
   });
 
   const activeGroup = leadGroup || runningGroups[0];
