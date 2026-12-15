@@ -137,32 +137,11 @@ md-filled-tonal-button.seg-btn.pill {
 }
 
 .connected-group {
-  gap: 2px;
-}
-
-.connected-group md-filled-tonal-button:first-child:not(.active) {
-  --md-filled-tonal-button-container-shape-start-start: 9999px;
-  --md-filled-tonal-button-container-shape-end-start: 9999px;
-  --md-filled-tonal-button-container-shape-start-end: 8px;
-  --md-filled-tonal-button-container-shape-end-end: 8px;
-}
-
-.connected-group md-filled-tonal-button:not(:first-child, :last-child, .active) {
-  --md-filled-tonal-button-container-shape: 8px;
-}
-
-.connected-group md-filled-tonal-button:last-child:not(.active) {
-  --md-filled-tonal-button-container-shape-start-start: 8px;
-  --md-filled-tonal-button-container-shape-end-start: 8px;
-  --md-filled-tonal-button-container-shape-start-end: 9999px;
-  --md-filled-tonal-button-container-shape-end-end: 9999px;
-}
-
-.connected-group md-filled-tonal-button.active {
-  --md-filled-tonal-button-container-shape: 9999px;
+  gap: 8px;
 }
 
 .connected-group md-filled-tonal-button {
+  --md-filled-tonal-button-container-shape: 9999px;
   --md-filled-tonal-button-label-text-color: var(--muted);
 }
 

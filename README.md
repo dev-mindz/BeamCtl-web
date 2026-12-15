@@ -2,6 +2,8 @@
 
 A browser-based controller for PHYPLUS BLE lamps, derived from the BeamCtl Android app.
 
+See [the visual comparison with the Android app](docs/visuele-vergelijking.md) for the differences in styling, layout, and available screens.
+
 ## Files
 
 - `index.html` contains the page structure.
