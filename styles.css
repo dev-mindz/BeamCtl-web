@@ -383,76 +383,12 @@
 
     .seg-row {
       display: grid;
-      gap: 2px;
+      gap: 8px;
     }
 
     .seg-4 { grid-template-columns: repeat(4, 1fr); }
     .seg-3 { grid-template-columns: repeat(3, 1fr); }
     .seg-2 { grid-template-columns: repeat(2, 1fr); }
-
-    .seg-btn {
-      height: 56px;
-      border-radius: 8px;
-      border: none;
-      background: var(--surface-highest);
-      color: var(--text);
-      font-size: 0.95rem;
-      font-weight: 500;
-      font-family: inherit;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      position: relative;
-      padding: 0 8px;
-      touch-action: manipulation;
-      transition: border-radius 0.2s;
-    }
-
-    #ctButtons .seg-btn,
-    #brButtons .seg-btn {
-      touch-action: pan-y;
-    }
-
-    .seg-btn:first-child {
-      border-radius: 999px 8px 8px 999px;
-    }
-
-    .seg-btn:last-child {
-      border-radius: 8px 999px 999px 8px;
-    }
-
-    .seg-btn.active {
-      border-radius: 999px;
-    }
-
-    .seg-btn.pill {
-      border-radius: 999px;
-      height: 48px;
-    }
-
-    .seg-btn.pill:not(.active):not(:first-child):not(:last-child) {
-      border-radius: 8px;
-    }
-
-    .seg-btn.pill:first-child:not(.active) {
-      border-radius: 999px 8px 8px 999px;
-    }
-
-    .seg-btn.pill:last-child:not(.active) {
-      border-radius: 8px 999px 999px 8px;
-    }
-
-    .seg-btn.active {
-      background: var(--accent);
-      color: var(--on-accent);
-    }
-
-    .seg-btn:disabled {
-      opacity: 0.42;
-      cursor: default;
-    }
 
     /* Dice Pips for Presets */
     .pips {
@@ -494,13 +430,8 @@
       height: 48px;
     }
 
-    .slider-box input[type="range"] {
+    .slider-box .m3-slider {
       flex: 1;
-      accent-color: var(--accent);
-      width: 100%;
-      height: 48px;
-      margin: 0;
-      touch-action: pan-y;
     }
 
     .slider-ends {
@@ -510,77 +441,34 @@
       font-size: 0.75rem;
     }
 
-    .inline-slider {
-      position: relative;
-      height: 56px;
-      border-radius: 999px;
-      overflow: hidden;
-      background: var(--surface-high);
+    .value-slider {
       display: flex;
       align-items: center;
-      isolation: isolate;
+      gap: 12px;
+      min-height: 48px;
     }
 
-    .inline-slider-fill {
-      position: absolute;
-      inset: 0 0 0 auto;
-      width: 0;
-      border-radius: inherit;
-      background: linear-gradient(
-        90deg,
-        var(--slider-tint, var(--accent)),
-        color-mix(in srgb, var(--slider-tint, var(--accent)) 25%, var(--surface-high))
-      );
-      pointer-events: none;
+    .value-slider .m3-slider {
+      flex: 1;
     }
 
-    .color-slider {
-      background: linear-gradient(90deg, #EAF2FF 0%, #FACC15 100%);
-    }
-
-    .color-slider .inline-slider-fill {
-      display: none;
-    }
-
-    .inline-slider-thumb {
-      position: absolute;
-      top: 0;
-      left: 50%;
-      z-index: 1;
-      width: 6px;
-      height: 100%;
-      border-radius: 999px;
-      background: rgba(0, 0, 0, 0.75);
-      transform: translateX(-50%);
-      pointer-events: none;
-    }
-
-    .color-slider .inline-slider-value {
-      color: #111111;
-    }
-
-    .inline-slider-value {
-      position: absolute;
-      inset: 0;
-      z-index: 1;
-      display: grid;
-      place-items: center;
+    .slider-value {
+      min-width: 48px;
       color: var(--text);
-      font-size: 1rem;
+      font-size: 0.875rem;
       font-weight: 600;
-      pointer-events: none;
+      text-align: end;
+      direction: ltr;
     }
 
-    .inline-slider input[type="range"] {
-      position: absolute;
-      inset: 0;
-      z-index: 2;
-      width: 100%;
-      height: 100%;
-      margin: 0;
-      opacity: 0;
-      cursor: ew-resize;
-      touch-action: pan-y;
+    @media (max-width: 380px) {
+      #ctButtons md-icon {
+        display: none;
+      }
+
+      .fx-options {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
 
     .slider-val {
@@ -684,18 +572,6 @@
       display: flex;
       align-items: center;
       gap: 14px;
-    }
-
-    .step-btn {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      border: 1px solid var(--outline);
-      background: transparent;
-      color: var(--text);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
     }
 
     .step-val {

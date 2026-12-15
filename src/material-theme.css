@@ -116,7 +116,7 @@ md-filled-tonal-icon-button.lock-fab.locked {
 md-filled-tonal-button.seg-btn {
   --md-filled-tonal-button-container-height: 56px;
   --md-filled-tonal-button-container-color: var(--surface-highest);
-  --md-filled-tonal-button-container-shape: 8px;
+  --md-filled-tonal-button-container-shape: 9999px;
   --md-filled-tonal-button-label-text-color: var(--text);
   --md-filled-tonal-button-label-text-font: inherit;
   --md-filled-tonal-button-label-text-size: 15px;
@@ -126,18 +126,7 @@ md-filled-tonal-button.seg-btn {
   --md-filled-tonal-button-trailing-space: 8px;
 }
 
-md-filled-tonal-button.seg-btn:first-child {
-  --md-filled-tonal-button-container-shape-start-start: 999px;
-  --md-filled-tonal-button-container-shape-end-start: 999px;
-}
-
-md-filled-tonal-button.seg-btn:last-child {
-  --md-filled-tonal-button-container-shape-start-end: 999px;
-  --md-filled-tonal-button-container-shape-end-end: 999px;
-}
-
 md-filled-tonal-button.seg-btn.active {
-  --md-filled-tonal-button-container-shape: 999px;
   --md-filled-tonal-button-container-color: var(--accent);
   --md-filled-tonal-button-label-text-color: var(--on-accent);
 }
@@ -146,10 +135,110 @@ md-filled-tonal-button.seg-btn.pill {
   --md-filled-tonal-button-container-height: 48px;
 }
 
+.fx-options md-filled-tonal-button {
+  --md-filled-tonal-button-container-height: 48px;
+  --md-filled-tonal-button-leading-space: 4px;
+  --md-filled-tonal-button-trailing-space: 4px;
+  --md-filled-tonal-button-label-text-size: 12px;
+}
+
+.fx-options md-filled-tonal-button md-icon {
+  --md-icon-size: 20px;
+  font-size: 20px;
+}
+
 md-outlined-icon-button.step-btn {
   --md-outlined-icon-button-icon-color: var(--text);
   --md-outlined-icon-button-icon-size: 20px;
   --md-outlined-icon-button-outline-color: var(--outline);
+}
+
+.m3-slider {
+  --slider-progress: 0%;
+  --slider-color: var(--accent);
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  width: 100%;
+  height: 40px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.m3-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    to right,
+    var(--slider-color) 0,
+    var(--slider-color) var(--slider-progress),
+    var(--surface-highest) var(--slider-progress),
+    var(--surface-highest) 100%
+  );
+}
+
+.m3-slider.color-temperature-slider::-webkit-slider-runnable-track {
+  background: linear-gradient(
+    to left,
+    var(--slider-color) 0,
+    var(--slider-color) var(--slider-progress),
+    var(--surface-highest) var(--slider-progress),
+    var(--surface-highest) 100%
+  );
+}
+
+.m3-slider::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: -8px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--slider-color);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 35%);
+}
+
+.m3-slider::-moz-range-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    to right,
+    var(--slider-color) 0,
+    var(--slider-color) var(--slider-progress),
+    var(--surface-highest) var(--slider-progress),
+    var(--surface-highest) 100%
+  );
+}
+
+.m3-slider.color-temperature-slider::-moz-range-track {
+  background: linear-gradient(
+    to left,
+    var(--slider-color) 0,
+    var(--slider-color) var(--slider-progress),
+    var(--surface-highest) var(--slider-progress),
+    var(--surface-highest) 100%
+  );
+}
+
+.m3-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--slider-color);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 35%);
+}
+
+.m3-slider:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.m3-slider.color-temperature-slider {
+  direction: rtl;
 }
 
 md-filled-tonal-button.big-btn {

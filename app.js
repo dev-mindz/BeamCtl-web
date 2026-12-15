@@ -1287,7 +1287,10 @@ function bindSliderHold(el, ms, input, onTap, onHold, onRelease) {
     const rect = input.getBoundingClientRect();
     const min = Number(input.min);
     const max = Number(input.max);
-    const progress = 1 - Math.max(0, Math.min(1, (event.clientX - rect.left) / Math.max(1, rect.width)));
+    const trackInset = 10;
+    const trackWidth = Math.max(1, rect.width - trackInset * 2);
+    const position = Math.max(0, Math.min(1, (event.clientX - rect.left - trackInset) / trackWidth));
+    const progress = input === ctSlider ? 1 - position : position;
     const value = min + progress * (max - min);
     input.value = String(Math.round(value));
     input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -1383,21 +1386,14 @@ function toggleBrSlider(show) {
 
 const ctSlider = document.getElementById('ctSlider');
 const brSlider = document.getElementById('brSlider');
-const ctSliderFill = document.getElementById('ctSliderFill');
-const brSliderFill = document.getElementById('brSliderFill');
-const ctSliderThumb = document.getElementById('ctSliderThumb');
 const ctSliderVal = document.getElementById('ctSliderVal');
 const brSliderVal = document.getElementById('brSliderVal');
 
-function updateInlineSlider(input, fill, label, text, tint) {
-  const min = Number(input.min);
-  const max = Number(input.max);
-  const value = Number(input.value);
-  const percent = input === ctSlider ? ((value - min) / (max - min)) * 100 : (value / max) * 100;
-  fill.style.width = `${percent}%`;
-  fill.style.setProperty('--slider-tint', tint);
-  if (input === ctSlider) ctSliderThumb.style.left = `${100 - percent}%`;
+function updateSliderValue(input, label, text, tint) {
   label.textContent = text;
+  const progress = ((Number(input.value) - Number(input.min)) / (Number(input.max) - Number(input.min))) * 100;
+  input.style.setProperty('--slider-progress', `${progress}%`);
+  input.style.setProperty('--slider-color', tint || 'var(--accent)');
 }
 
 document.querySelectorAll('#ctButtons .seg-btn').forEach(btn => {
@@ -1409,7 +1405,7 @@ document.querySelectorAll('#ctButtons .seg-btn').forEach(btn => {
     () => setColorForSelection(val, true),
     () => {
       ctSlider.value = getSlotState(focusIndex()).color;
-      updateInlineSlider(ctSlider, ctSliderFill, ctSliderVal, `${kelvinOf(Number(ctSlider.value))}K`, lampColorCss(Number(ctSlider.value)));
+      updateSliderValue(ctSlider, ctSliderVal, `${kelvinOf(Number(ctSlider.value))}K`, lampColorCss(Number(ctSlider.value)));
       toggleCtSlider(true);
     },
     () => toggleCtSlider(false)
@@ -1426,7 +1422,7 @@ document.querySelectorAll('#brButtons .seg-btn').forEach(btn => {
     () => {
       brSlider.value = getSlotState(focusIndex()).brightness;
       const color = lampColorCss(getSlotState(focusIndex()).color);
-      updateInlineSlider(brSlider, brSliderFill, brSliderVal, `${Number(brSlider.value)}%`, color);
+      updateSliderValue(brSlider, brSliderVal, `${Number(brSlider.value)}%`, color);
       toggleBrSlider(true);
     },
     () => toggleBrSlider(false)
@@ -1435,14 +1431,14 @@ document.querySelectorAll('#brButtons .seg-btn').forEach(btn => {
 
 ctSlider.addEventListener('input', e => {
   const v = Number(e.target.value);
-  updateInlineSlider(ctSlider, ctSliderFill, ctSliderVal, `${kelvinOf(v)}K`, lampColorCss(v));
+  updateSliderValue(ctSlider, ctSliderVal, `${kelvinOf(v)}K`, lampColorCss(v));
   setColorForSelection(v, false);
 });
 ctSlider.addEventListener('change', e => setColorForSelection(Number(e.target.value), true));
 
 brSlider.addEventListener('input', e => {
   const v = Number(e.target.value);
-  updateInlineSlider(brSlider, brSliderFill, brSliderVal, `${v}%`, lampColorCss(getSlotState(focusIndex()).color));
+  updateSliderValue(brSlider, brSliderVal, `${v}%`, lampColorCss(getSlotState(focusIndex()).color));
   setBrightnessForSelection(v, false);
 });
 brSlider.addEventListener('change', e => setBrightnessForSelection(Number(e.target.value), true));
@@ -1478,6 +1474,8 @@ function changeFlashCount(delta) {
 
 document.getElementById('fxSpeedSlider').addEventListener('input', e => {
   fxSettings.speed = Number(e.target.value) / 100;
+  const progress = ((Number(e.target.value) - Number(e.target.min)) / (Number(e.target.max) - Number(e.target.min))) * 100;
+  e.target.style.setProperty('--slider-progress', `${progress}%`);
   const group = leadGroup;
   if (group) group.settings.speed = fxSettings.speed;
   renderAll();
@@ -1836,6 +1834,8 @@ function renderAll() {
   const ms = speedToMs(fxSettings.speed);
   document.getElementById('lblSpeedInfo').textContent = `${(1000 / ms).toFixed(1)} Hz · ${ms} ms`;
   document.getElementById('fxSpeedSlider').value = Math.round(fxSettings.speed * 100);
+  const speedSlider = document.getElementById('fxSpeedSlider');
+  speedSlider.style.setProperty('--slider-progress', `${speedSlider.value}%`);
   document.getElementById('fxPreviewTitle').textContent = activeGroup
     ? (activeGroup.demoTitle || effectTitle(activeGroup.id, activeGroup.settings.flashCount))
     : 'Off (solid light)';

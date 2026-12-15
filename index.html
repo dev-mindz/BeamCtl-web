@@ -88,11 +88,9 @@
         <span>3000K</span>
       </md-filled-tonal-button>
     </div>
-    <div id="ctSliderWrap" class="inline-slider color-slider" style="display:none;">
-      <div class="inline-slider-fill" id="ctSliderFill"></div>
-      <div class="inline-slider-thumb" id="ctSliderThumb"></div>
-      <span class="inline-slider-value" id="ctSliderVal">6000K</span>
-      <input type="range" id="ctSlider" min="0" max="100" value="100" aria-label="Colour temperature" />
+    <div id="ctSliderWrap" class="value-slider" style="display:none;">
+      <input type="range" id="ctSlider" class="m3-slider color-temperature-slider" min="0" max="100" value="100" aria-label="Colour temperature" />
+      <output class="slider-value" id="ctSliderVal">6000K</output>
     </div>
 
     <div class="sec-head">
@@ -105,10 +103,9 @@
       <md-filled-tonal-button class="seg-btn" data-br="50">50%</md-filled-tonal-button>
       <md-filled-tonal-button class="seg-btn" data-br="25">25%</md-filled-tonal-button>
     </div>
-    <div id="brSliderWrap" class="inline-slider" style="display:none;">
-      <div class="inline-slider-fill" id="brSliderFill"></div>
-      <span class="inline-slider-value" id="brSliderVal">100%</span>
-      <input type="range" id="brSlider" min="1" max="100" value="100" aria-label="Brightness" />
+    <div id="brSliderWrap" class="value-slider" style="display:none;">
+      <input type="range" id="brSlider" class="m3-slider" min="1" max="100" value="100" aria-label="Brightness" />
+      <output class="slider-value" id="brSliderVal">100%</output>
     </div>
 
     <div class="action-row">
@@ -139,7 +136,7 @@
       </div>
     </div>
 
-    <div class="seg-row seg-3">
+    <div class="seg-row seg-3 fx-options">
       <md-filled-tonal-button class="seg-btn pill" id="optMulti" onclick="toggleFxOpt('multicolor')" has-icon>
         <md-icon slot="icon">contrast</md-icon>
         <span>Multicolor</span>
@@ -178,7 +175,7 @@
         <span class="sec-hint" id="lblSpeedInfo">4.2 Hz · 240 ms</span>
       </div>
       <div class="slider-box">
-        <input type="range" id="fxSpeedSlider" min="0" max="100" value="62" aria-label="Effect speed" />
+        <input type="range" id="fxSpeedSlider" class="m3-slider" min="0" max="100" value="62" aria-label="Effect speed" />
       </div>
       <div class="slider-ends">
         <span>Slow</span>
