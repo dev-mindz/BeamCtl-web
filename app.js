@@ -263,6 +263,10 @@ function lampColorCss(colorValue) {
   return `rgb(${r}, ${g}, ${b})`;
 }
 
+function brightnessOpacity(brightness) {
+  return brightness > 0 ? 0.25 + 0.75 * (brightness / 100) : 1;
+}
+
 function kelvinOf(colorValue) {
   const v = Math.max(0, Math.min(100, colorValue));
   const k = v <= 50 ? 3000 + (v / 50) * 1300 : 4300 + ((v - 50) / 50) * 1700;
@@ -1634,7 +1638,7 @@ function renderNowAndGridOnly() {
   }
   const swatch = document.getElementById('nowSwatch');
   swatch.style.background = dispBright > 0 ? lampColorCss(dispColor) : 'var(--surface-highest)';
-  swatch.style.opacity = dispBright > 0 ? (0.25 + 0.75 * (dispBright / 100)) : 1;
+  swatch.style.opacity = brightnessOpacity(dispBright);
 
   const grid = document.getElementById('lampGrid');
   grid.style.gridTemplateColumns = `repeat(${appState.cols}, 1fr)`;
@@ -1678,7 +1682,7 @@ function renderNowAndGridOnly() {
       const spv = livePreview[i];
       const br = spv ? spv.brightness : (isSlotOn(i) ? s.brightness : 0);
       const col = spv ? spv.color : s.color;
-      return `<div style="width:24px;height:24px;border-radius:50%;background:${br > 0 ? lampColorCss(col) : 'var(--surface-highest)'}"></div>`;
+      return `<div style="width:24px;height:24px;border-radius:50%;background:${br > 0 ? lampColorCss(col) : 'var(--surface-highest)'};opacity:${brightnessOpacity(br)}"></div>`;
     }).join('');
   }
   const previewTitle = document.getElementById('fxPreviewTitle');
