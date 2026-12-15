@@ -116,7 +116,7 @@ md-filled-tonal-icon-button.lock-fab.locked {
 md-filled-tonal-button.seg-btn {
   --md-filled-tonal-button-container-height: 56px;
   --md-filled-tonal-button-container-color: var(--surface-highest);
-  --md-filled-tonal-button-container-shape: 9999px;
+  --md-filled-tonal-button-container-shape: 8px;
   --md-filled-tonal-button-label-text-color: var(--text);
   --md-filled-tonal-button-label-text-font: inherit;
   --md-filled-tonal-button-label-text-size: 15px;
@@ -127,25 +127,89 @@ md-filled-tonal-button.seg-btn {
 }
 
 md-filled-tonal-button.seg-btn.active {
+  --md-filled-tonal-button-container-shape: 9999px;
   --md-filled-tonal-button-container-color: var(--accent);
   --md-filled-tonal-button-label-text-color: var(--on-accent);
 }
 
 md-filled-tonal-button.seg-btn.pill {
-  --md-filled-tonal-button-container-height: 48px;
+  --md-filled-tonal-button-container-height: 40px;
+}
+
+.connected-group {
+  gap: 2px;
+}
+
+.connected-group md-filled-tonal-button:first-child:not(.active) {
+  --md-filled-tonal-button-container-shape-start-start: 9999px;
+  --md-filled-tonal-button-container-shape-end-start: 9999px;
+  --md-filled-tonal-button-container-shape-start-end: 8px;
+  --md-filled-tonal-button-container-shape-end-end: 8px;
+}
+
+.connected-group md-filled-tonal-button:not(:first-child, :last-child, .active) {
+  --md-filled-tonal-button-container-shape: 8px;
+}
+
+.connected-group md-filled-tonal-button:last-child:not(.active) {
+  --md-filled-tonal-button-container-shape-start-start: 8px;
+  --md-filled-tonal-button-container-shape-end-start: 8px;
+  --md-filled-tonal-button-container-shape-start-end: 9999px;
+  --md-filled-tonal-button-container-shape-end-end: 9999px;
+}
+
+.connected-group md-filled-tonal-button.active {
+  --md-filled-tonal-button-container-shape: 9999px;
+}
+
+.connected-group md-filled-tonal-button {
+  --md-filled-tonal-button-label-text-color: var(--muted);
+}
+
+.connected-group md-filled-tonal-button.active {
+  --md-filled-tonal-button-label-text-color: var(--on-accent);
+}
+
+.fx-options {
+  grid-template-columns: 16fr 14fr 12fr;
 }
 
 .fx-options md-filled-tonal-button {
-  --md-filled-tonal-button-container-height: 48px;
-  --md-filled-tonal-button-leading-space: 4px;
-  --md-filled-tonal-button-trailing-space: 4px;
-  --md-filled-tonal-button-label-text-size: 12px;
+  --md-filled-tonal-button-container-height: 40px;
+  --md-filled-tonal-button-leading-space: 8px;
+  --md-filled-tonal-button-trailing-space: 8px;
+  --md-filled-tonal-button-with-leading-icon-leading-space: 8px;
+  --md-filled-tonal-button-with-leading-icon-trailing-space: 6px;
+  --md-filled-tonal-button-icon-size: 18px;
+  --md-filled-tonal-button-label-text-size: 14px;
 }
 
-.fx-options md-filled-tonal-button md-icon {
-  --md-icon-size: 20px;
-  font-size: 20px;
+.fx-options md-icon {
+  --md-icon-size: 18px;
+  font-size: 18px;
 }
+
+.multicolor-icon {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, #EAF2FF 50%, #FACC15 50%);
+}
+
+#ctButtons md-filled-tonal-button {
+  --md-filled-tonal-button-with-leading-icon-leading-space: 8px;
+  --md-filled-tonal-button-with-leading-icon-trailing-space: 8px;
+  --md-filled-tonal-button-icon-size: 24px;
+}
+
+#ctButtons md-filled-tonal-button:not(.active) md-icon {
+  color: var(--ct-icon-color);
+}
+
+#ctButtons [data-ct="100"] { --ct-icon-color: #EAF2FF; }
+#ctButtons [data-ct="50"] { --ct-icon-color: #C2C5CB; }
+#ctButtons [data-ct="0"] { --ct-icon-color: #FACC15; }
 
 md-outlined-icon-button.step-btn {
   --md-outlined-icon-button-icon-color: var(--text);
@@ -160,7 +224,7 @@ md-outlined-icon-button.step-btn {
   -webkit-appearance: none;
   display: block;
   width: 100%;
-  height: 40px;
+  height: 48px;
   margin: 0;
   background: transparent;
   cursor: pointer;
@@ -172,16 +236,6 @@ md-outlined-icon-button.step-btn {
   border-radius: 9999px;
   background: linear-gradient(
     to right,
-    var(--slider-color) 0,
-    var(--slider-color) var(--slider-progress),
-    var(--surface-highest) var(--slider-progress),
-    var(--surface-highest) 100%
-  );
-}
-
-.m3-slider.color-temperature-slider::-webkit-slider-runnable-track {
-  background: linear-gradient(
-    to left,
     var(--slider-color) 0,
     var(--slider-color) var(--slider-progress),
     var(--surface-highest) var(--slider-progress),
@@ -213,16 +267,6 @@ md-outlined-icon-button.step-btn {
   );
 }
 
-.m3-slider.color-temperature-slider::-moz-range-track {
-  background: linear-gradient(
-    to left,
-    var(--slider-color) 0,
-    var(--slider-color) var(--slider-progress),
-    var(--surface-highest) var(--slider-progress),
-    var(--surface-highest) 100%
-  );
-}
-
 .m3-slider::-moz-range-thumb {
   width: 20px;
   height: 20px;
@@ -235,10 +279,6 @@ md-outlined-icon-button.step-btn {
 .m3-slider:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 4px;
-}
-
-.m3-slider.color-temperature-slider {
-  direction: rtl;
 }
 
 md-filled-tonal-button.big-btn {

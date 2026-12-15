@@ -68,13 +68,13 @@
       <span class="sec-title">Presets</span>
       <span class="sec-hint">Hold to save</span>
     </div>
-    <div class="seg-row seg-4" id="presetRow"></div>
+    <div class="seg-row seg-4 connected-group" id="presetRow"></div>
 
     <div class="sec-head">
       <span class="sec-title">Colour temperature</span>
       <span class="sec-hint" id="ctHint">Hold to slide</span>
     </div>
-    <div id="ctButtons" class="seg-row seg-3">
+    <div id="ctButtons" class="seg-row seg-3 connected-group">
       <md-filled-tonal-button class="seg-btn active" data-ct="100" has-icon>
         <md-icon slot="icon">wb_sunny</md-icon>
         <span>6000K</span>
@@ -84,28 +84,31 @@
         <span>4300K</span>
       </md-filled-tonal-button>
       <md-filled-tonal-button class="seg-btn" data-ct="0" has-icon>
-        <md-icon slot="icon">rainy</md-icon>
+        <md-icon slot="icon">weather_mix</md-icon>
         <span>3000K</span>
       </md-filled-tonal-button>
     </div>
-    <div id="ctSliderWrap" class="value-slider" style="display:none;">
-      <input type="range" id="ctSlider" class="m3-slider color-temperature-slider" min="0" max="100" value="100" aria-label="Colour temperature" />
-      <output class="slider-value" id="ctSliderVal">6000K</output>
+    <div id="ctSliderWrap" class="inline-slider color-slider" style="display:none;">
+      <div class="inline-slider-fill" id="ctSliderFill"></div>
+      <div class="inline-slider-thumb" id="ctSliderThumb"></div>
+      <output class="inline-slider-value" id="ctSliderVal">6000K</output>
+      <input type="range" id="ctSlider" min="0" max="100" value="100" aria-label="Colour temperature" />
     </div>
 
     <div class="sec-head">
       <span class="sec-title">Brightness</span>
       <span class="sec-hint" id="brHint">Hold to slide</span>
     </div>
-    <div id="brButtons" class="seg-row seg-4">
+    <div id="brButtons" class="seg-row seg-4 connected-group">
       <md-filled-tonal-button class="seg-btn active" data-br="100">100%</md-filled-tonal-button>
       <md-filled-tonal-button class="seg-btn" data-br="75">75%</md-filled-tonal-button>
       <md-filled-tonal-button class="seg-btn" data-br="50">50%</md-filled-tonal-button>
       <md-filled-tonal-button class="seg-btn" data-br="25">25%</md-filled-tonal-button>
     </div>
-    <div id="brSliderWrap" class="value-slider" style="display:none;">
-      <input type="range" id="brSlider" class="m3-slider" min="1" max="100" value="100" aria-label="Brightness" />
-      <output class="slider-value" id="brSliderVal">100%</output>
+    <div id="brSliderWrap" class="inline-slider" style="display:none;">
+      <div class="inline-slider-fill" id="brSliderFill"></div>
+      <output class="inline-slider-value" id="brSliderVal">100%</output>
+      <input type="range" id="brSlider" min="1" max="100" value="100" aria-label="Brightness" />
     </div>
 
     <div class="action-row">
@@ -136,13 +139,13 @@
       </div>
     </div>
 
-    <div class="seg-row seg-3 fx-options">
+    <div class="seg-row connected-group fx-options" role="group" aria-label="Effect color options">
       <md-filled-tonal-button class="seg-btn pill" id="optMulti" onclick="toggleFxOpt('multicolor')" has-icon>
-        <md-icon slot="icon">contrast</md-icon>
+        <span class="multicolor-icon" slot="icon" aria-hidden="true"></span>
         <span>Multicolor</span>
       </md-filled-tonal-button>
       <md-filled-tonal-button class="seg-btn pill" id="optAlt" onclick="toggleFxOpt('alternate')" has-icon>
-        <md-icon slot="icon">swap_horiz</md-icon>
+        <md-icon slot="icon">sync_alt</md-icon>
         <span>Alternate</span>
       </md-filled-tonal-button>
       <md-filled-tonal-button class="seg-btn pill" id="optInv" onclick="toggleFxOpt('invert')" has-icon>
@@ -164,7 +167,7 @@
       </div>
     </div>
 
-    <div class="seg-row seg-2">
+    <div class="seg-row seg-2 connected-group" role="group" aria-label="Effect synchronization">
       <md-filled-tonal-button class="seg-btn pill active" id="modeIndep" onclick="setFxMode('INDEPENDENT')">Per light</md-filled-tonal-button>
       <md-filled-tonal-button class="seg-btn pill" id="modeSync" onclick="setFxMode('SYNCED')">Synced</md-filled-tonal-button>
     </div>
@@ -207,7 +210,7 @@
 
     <div class="sec-title" style="font-size:1.15rem;">Lamps</div>
     <div class="sec-title">Grid layout</div>
-    <div class="seg-row seg-4" id="gridPresets">
+    <div class="seg-row seg-4 connected-group" id="gridPresets">
       <md-filled-tonal-button class="seg-btn pill active" onclick="setGrid(1,2)">1x2</md-filled-tonal-button>
       <md-filled-tonal-button class="seg-btn pill" onclick="setGrid(2,2)">2x2</md-filled-tonal-button>
       <md-filled-tonal-button class="seg-btn pill" onclick="setGrid(1,4)">1x4</md-filled-tonal-button>
@@ -236,7 +239,7 @@
     <div class="card">
       <div class="sec-title">Strobe "off" level</div>
       <div class="sec-hint">If your lights don't go dark during strobes, try 0x01.</div>
-      <div class="seg-row seg-2">
+      <div class="seg-row seg-2 connected-group">
         <md-filled-tonal-button class="seg-btn pill active" id="offByte0" onclick="setOffByte(0)">0x00 (off)</md-filled-tonal-button>
         <md-filled-tonal-button class="seg-btn pill" id="offByte1" onclick="setOffByte(1)">0x01 (min)</md-filled-tonal-button>
       </div>

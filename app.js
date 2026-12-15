@@ -1287,10 +1287,8 @@ function bindSliderHold(el, ms, input, onTap, onHold, onRelease) {
     const rect = input.getBoundingClientRect();
     const min = Number(input.min);
     const max = Number(input.max);
-    const trackInset = 10;
-    const trackWidth = Math.max(1, rect.width - trackInset * 2);
-    const position = Math.max(0, Math.min(1, (event.clientX - rect.left - trackInset) / trackWidth));
-    const progress = input === ctSlider ? 1 - position : position;
+    const position = Math.max(0, Math.min(1, (event.clientX - rect.left) / Math.max(1, rect.width)));
+    const progress = 1 - position;
     const value = min + progress * (max - min);
     input.value = String(Math.round(value));
     input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -1386,21 +1384,31 @@ function toggleBrSlider(show) {
 
 const ctSlider = document.getElementById('ctSlider');
 const brSlider = document.getElementById('brSlider');
+const ctSliderFill = document.getElementById('ctSliderFill');
+const brSliderFill = document.getElementById('brSliderFill');
+const ctSliderThumb = document.getElementById('ctSliderThumb');
 const ctSliderVal = document.getElementById('ctSliderVal');
 const brSliderVal = document.getElementById('brSliderVal');
 
 function updateSliderValue(input, label, text, tint) {
+  const min = Number(input.min);
+  const max = Number(input.max);
+  const value = Number(input.value);
+  const percent = input === ctSlider
+    ? ((value - min) / (max - min)) * 100
+    : (value / max) * 100;
+  const fill = document.getElementById(input === ctSlider ? 'ctSliderFill' : 'brSliderFill');
   label.textContent = text;
-  const progress = ((Number(input.value) - Number(input.min)) / (Number(input.max) - Number(input.min))) * 100;
-  input.style.setProperty('--slider-progress', `${progress}%`);
-  input.style.setProperty('--slider-color', tint || 'var(--accent)');
+  fill.style.width = `${percent}%`;
+  fill.style.setProperty('--slider-tint', tint);
+  if (input === ctSlider) ctSliderThumb.style.left = `${100 - percent}%`;
 }
 
 document.querySelectorAll('#ctButtons .seg-btn').forEach(btn => {
   const val = Number(btn.dataset.ct);
   bindSliderHold(
     btn,
-    350,
+    200,
     ctSlider,
     () => setColorForSelection(val, true),
     () => {
@@ -1416,7 +1424,7 @@ document.querySelectorAll('#brButtons .seg-btn').forEach(btn => {
   const val = Number(btn.dataset.br);
   bindSliderHold(
     btn,
-    350,
+    200,
     brSlider,
     () => setBrightnessForSelection(val, true),
     () => {
@@ -1474,8 +1482,7 @@ function changeFlashCount(delta) {
 
 document.getElementById('fxSpeedSlider').addEventListener('input', e => {
   fxSettings.speed = Number(e.target.value) / 100;
-  const progress = ((Number(e.target.value) - Number(e.target.min)) / (Number(e.target.max) - Number(e.target.min))) * 100;
-  e.target.style.setProperty('--slider-progress', `${progress}%`);
+  e.target.style.setProperty('--slider-progress', `${e.target.value}%`);
   const group = leadGroup;
   if (group) group.settings.speed = fxSettings.speed;
   renderAll();
