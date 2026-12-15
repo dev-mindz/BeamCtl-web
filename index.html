@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>BeamCtl</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="app" id="appRoot">
+
+  <!-- ==================== MAIN VIEW ==================== -->
+  <div class="view active" id="viewMain">
+    <div class="topbar">
+      <h1>BeamCtl</h1>
+      <button class="chip empty" id="btnScanChip" onclick="openView('viewSetup')">
+        <span class="dot" id="topDot"></span>
+        <span id="topStatus">Set up · Scan</span>
+      </button>
+      <button class="power-btn on" id="btnPower" onclick="togglePower()" title="Power">
+        <span class="material-symbols-rounded">power_settings_new</span>
+      </button>
+    </div>
+
+    <div class="info-banner" id="iosBanner" style="display:none;">
+      <span class="material-symbols-rounded" style="color:var(--warn);">bluetooth_disabled</span>
+      <div>
+        <strong>iOS Safari detected:</strong> Web Bluetooth is not supported in Safari. Open this page in the free <strong>Bluefy</strong> browser app from the App Store to connect your lamps.
+      </div>
+    </div>
+
+    <div class="now-card">
+      <div>
+        <div class="now-label" id="nowLabel">Now · triple-tap background = panic reset</div>
+        <div class="now-title" id="nowTitle">6000K cool white · 100%</div>
+      </div>
+      <div class="now-swatch" id="nowSwatch"></div>
+    </div>
+
+    <div class="grid-wrap">
+      <div class="lamp-grid" id="lampGrid"></div>
+      <button class="lock-fab" id="btnLock" title="Hold 3s to lock" style="display:none;">
+        <span class="material-symbols-rounded">lock</span>
+      </button>
+    </div>
+
+    <div class="sel-bar">
+      <button class="chip tonal" id="btnSelectAll" onclick="selectAll()">
+        <span class="material-symbols-rounded" style="font-size:18px;">check</span>
+        <span>Select all</span>
+      </button>
+      <span class="sel-count" id="selCount">2 of 2</span>
+      <button class="chip" id="btnSync" onclick="syncSelection()" style="display:none;">
+        <span class="material-symbols-rounded" style="font-size:18px;">sync</span>
+        <span>Sync</span>
+      </button>
+      <div class="sel-state" id="selState">
+        <span class="dot green" id="stateDot"></span>
+        <span id="stateText">On</span>
+      </div>
+    </div>
+
+    <div class="sec-head">
+      <span class="sec-title">Presets</span>
+      <span class="sec-hint">Hold to save</span>
+    </div>
+    <div class="seg-row seg-4" id="presetRow"></div>
+
+    <div class="sec-head">
+      <span class="sec-title">Colour temperature</span>
+      <span class="sec-hint" id="ctHint">Hold to slide</span>
+    </div>
+    <div id="ctButtons" class="seg-row seg-3">
+      <button class="seg-btn active" data-ct="100">
+        <span class="material-symbols-rounded">wb_sunny</span>
+        <span>6000K</span>
+      </button>
+      <button class="seg-btn" data-ct="50">
+        <span class="material-symbols-rounded">cloud</span>
+        <span>4300K</span>
+      </button>
+      <button class="seg-btn" data-ct="0">
+        <span class="material-symbols-rounded">rainy</span>
+        <span>3000K</span>
+      </button>
+    </div>
+    <div id="ctSliderWrap" class="inline-slider color-slider" style="display:none;">
+      <div class="inline-slider-fill" id="ctSliderFill"></div>
+      <div class="inline-slider-thumb" id="ctSliderThumb"></div>
+      <span class="inline-slider-value" id="ctSliderVal">6000K</span>
+      <input type="range" id="ctSlider" min="0" max="100" value="100" aria-label="Colour temperature" />
+    </div>
+
+    <div class="sec-head">
+      <span class="sec-title">Brightness</span>
+      <span class="sec-hint" id="brHint">Hold to slide</span>
+    </div>
+    <div id="brButtons" class="seg-row seg-4">
+      <button class="seg-btn active" data-br="100">100%</button>
+      <button class="seg-btn" data-br="75">75%</button>
+      <button class="seg-btn" data-br="50">50%</button>
+      <button class="seg-btn" data-br="25">25%</button>
+    </div>
+    <div id="brSliderWrap" class="inline-slider" style="display:none;">
+      <div class="inline-slider-fill" id="brSliderFill"></div>
+      <span class="inline-slider-value" id="brSliderVal">100%</span>
+      <input type="range" id="brSlider" min="1" max="100" value="100" aria-label="Brightness" />
+    </div>
+
+    <div class="action-row">
+      <button class="big-btn" id="btnOpenEffects" onclick="openView('viewEffects')">Effects &amp; strobe</button>
+      <button class="big-btn stop" id="btnMainStop" onclick="stopAllEffects()" style="display:none;">
+        <span class="material-symbols-rounded filled">stop</span>
+        <span>Stop</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== EFFECTS VIEW ==================== -->
+  <div class="view" id="viewEffects">
+    <div class="topbar">
+      <button class="icon-btn" onclick="openView('viewMain')" title="Back">
+        <span class="material-symbols-rounded">arrow_back</span>
+      </button>
+      <h1>Effects &amp; strobe</h1>
+    </div>
+
+    <div class="now-card">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <div style="display:flex;gap:8px;" id="fxPreviewDots"></div>
+        <div>
+          <div class="now-label">Preview</div>
+          <div class="now-title" id="fxPreviewTitle">Off (solid light)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="seg-row seg-3">
+      <button class="seg-btn pill" id="optMulti" onclick="toggleFxOpt('multicolor')">
+        <span class="material-symbols-rounded">contrast</span>
+        <span>Multicolor</span>
+      </button>
+      <button class="seg-btn pill" id="optAlt" onclick="toggleFxOpt('alternate')">
+        <span class="material-symbols-rounded">swap_horiz</span>
+        <span>Alternate</span>
+      </button>
+      <button class="seg-btn pill" id="optInv" onclick="toggleFxOpt('invert')">
+        <span class="material-symbols-rounded">invert_colors</span>
+        <span>Invert</span>
+      </button>
+    </div>
+
+    <div class="stepper">
+      <span class="sec-title">Flashes per burst</span>
+      <div class="step-ctrls">
+        <button class="step-btn" onclick="changeFlashCount(-1)">
+          <span class="material-symbols-rounded">remove</span>
+        </button>
+        <span class="step-val" id="lblFlashCount">3</span>
+        <button class="step-btn" onclick="changeFlashCount(1)">
+          <span class="material-symbols-rounded">add</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="seg-row seg-2">
+      <button class="seg-btn pill active" id="modeIndep" onclick="setFxMode('INDEPENDENT')">Per light</button>
+      <button class="seg-btn pill" id="modeSync" onclick="setFxMode('SYNCED')">Synced</button>
+    </div>
+
+    <div>
+      <div class="sec-head" style="margin-bottom:8px;">
+        <span class="sec-title">Effect speed</span>
+        <span class="sec-hint" id="lblSpeedInfo">4.2 Hz · 240 ms</span>
+      </div>
+      <div class="slider-box">
+        <span style="font-size:0.78rem;color:var(--muted);">Slow</span>
+        <input type="range" id="fxSpeedSlider" min="0" max="100" value="55" />
+        <span style="font-size:0.78rem;color:var(--muted);">Rave</span>
+      </div>
+    </div>
+
+    <div class="sec-title">Effects</div>
+    <div class="fx-grid" id="fxGrid"></div>
+
+    <button class="big-btn stop" style="width:100%;margin-top:6px;" onclick="stopAllEffects()">
+      <span class="material-symbols-rounded filled">stop</span>
+      <span>Stop effects · normal lights</span>
+    </button>
+  </div>
+
+  <!-- ==================== SETUP / SETTINGS VIEW ==================== -->
+  <div class="view" id="viewSetup">
+    <div class="topbar">
+      <button class="icon-btn" onclick="openView('viewMain')" title="Back">
+        <span class="material-symbols-rounded">arrow_back</span>
+      </button>
+      <h1>Settings</h1>
+      <button class="chip" id="btnBlePair" onclick="pairNewLamp()">
+        <span class="material-symbols-rounded" style="font-size:18px;">bluetooth_searching</span>
+        <span>Scan</span>
+      </button>
+    </div>
+
+    <div class="sec-title" style="font-size:1.15rem;">Lamps</div>
+    <div class="sec-title">Grid layout</div>
+    <div class="seg-row seg-4" id="gridPresets">
+      <button class="seg-btn pill active" onclick="setGrid(1,2)">1x2</button>
+      <button class="seg-btn pill" onclick="setGrid(2,2)">2x2</button>
+      <button class="seg-btn pill" onclick="setGrid(1,4)">1x4</button>
+      <button class="seg-btn pill" onclick="setGrid(2,4)">2x4</button>
+    </div>
+
+    <div class="sec-head">
+      <span class="sec-title">Grid mapping</span>
+      <span class="sec-hint">Tap slot, then tap device</span>
+    </div>
+    <div class="lamp-grid" id="setupGrid"></div>
+
+    <div class="sec-head">
+      <span class="sec-title">Nearby Bluetooth devices</span>
+      <span class="sec-hint" id="setupTargetHint"></span>
+    </div>
+    <div id="deviceList" style="display:flex;flex-direction:column;gap:10px;"></div>
+
+    <div class="sec-title" style="margin-top:6px;">Appearance</div>
+    <div class="card">
+      <div class="sec-hint">Accent colour</div>
+      <div class="accent-dots" id="accentDots"></div>
+    </div>
+
+    <div class="sec-title" style="margin-top:6px;">Advanced</div>
+    <div class="card">
+      <div class="sec-title">Strobe "off" level</div>
+      <div class="sec-hint">If your lights don't go dark during strobes, try 0x01.</div>
+      <div class="seg-row seg-2">
+        <button class="seg-btn pill active" id="offByte0" onclick="setOffByte(0)">0x00 (off)</button>
+        <button class="seg-btn pill" id="offByte1" onclick="setOffByte(1)">0x01 (min)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="sec-title">Bluetooth log</span>
+        <button class="mini-btn" onclick="document.getElementById('bleLog').textContent=''">Clear</button>
+      </div>
+      <div class="log-box" id="bleLog">Ready.</div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
