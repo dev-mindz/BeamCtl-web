@@ -1,0 +1,249 @@
+:root {
+  color-scheme: dark;
+  --md-sys-color-background: var(--bg);
+  --md-sys-color-surface: var(--surface);
+  --md-sys-color-surface-container: var(--surface);
+  --md-sys-color-surface-container-high: var(--surface-high);
+  --md-sys-color-surface-container-highest: var(--surface-highest);
+  --md-sys-color-on-surface: var(--text);
+  --md-sys-color-on-surface-variant: var(--muted);
+  --md-sys-color-primary: var(--accent);
+  --md-sys-color-on-primary: var(--on-accent);
+  --md-sys-color-primary-container: var(--accent-container);
+  --md-sys-color-on-primary-container: var(--text);
+  --md-sys-color-secondary: var(--accent);
+  --md-sys-color-on-secondary: var(--on-accent);
+  --md-sys-color-secondary-container: var(--accent-container);
+  --md-sys-color-on-secondary-container: var(--text);
+  --md-sys-color-outline: var(--outline);
+  --md-sys-color-outline-variant: var(--outline-var);
+  --md-sys-color-error: var(--red);
+  --md-sys-color-on-error: #fff;
+  --md-sys-shape-corner-full: 9999px;
+  --md-sys-typescale-label-large-font: inherit;
+  --md-sys-typescale-label-large-size: 14px;
+  --md-sys-typescale-label-large-weight: 500;
+}
+
+md-icon {
+  --md-icon-font: 'Material Symbols Rounded';
+  font-family: 'Material Symbols Rounded';
+}
+
+md-icon.filled {
+  --md-icon-font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+md-filled-button,
+md-filled-tonal-button,
+md-outlined-button,
+md-text-button {
+  --md-filled-button-label-text-font: inherit;
+  --md-filled-tonal-button-label-text-font: inherit;
+  --md-outlined-button-label-text-font: inherit;
+  --md-text-button-label-text-font: inherit;
+  --md-filled-button-label-text-size: 14px;
+  --md-filled-tonal-button-label-text-size: 14px;
+  --md-outlined-button-label-text-size: 14px;
+  --md-text-button-label-text-size: 14px;
+  --md-filled-button-label-text-weight: 500;
+  --md-filled-tonal-button-label-text-weight: 500;
+  --md-outlined-button-label-text-weight: 500;
+  --md-text-button-label-text-weight: 500;
+}
+
+md-icon-button.icon-btn {
+  --md-icon-button-icon-color: var(--text);
+  --md-icon-button-icon-size: 24px;
+}
+
+md-outlined-button.chip {
+  --md-outlined-button-container-height: 32px;
+  --md-outlined-button-container-shape: 999px;
+  --md-outlined-button-leading-space: 14px;
+  --md-outlined-button-trailing-space: 14px;
+  --md-outlined-button-label-text-color: var(--accent);
+  --md-outlined-button-label-text-font: inherit;
+  --md-outlined-button-label-text-size: 14px;
+  --md-outlined-button-outline-color: color-mix(in srgb, var(--accent) 50%, transparent);
+}
+
+md-outlined-button.chip.empty {
+  --md-outlined-button-label-text-color: var(--muted);
+  --md-outlined-button-outline-color: var(--outline-var);
+}
+
+md-filled-tonal-button.chip {
+  --md-filled-tonal-button-container-height: 32px;
+  --md-filled-tonal-button-container-shape: 999px;
+  --md-filled-tonal-button-leading-space: 14px;
+  --md-filled-tonal-button-trailing-space: 14px;
+  --md-filled-tonal-button-container-color: var(--accent-container);
+  --md-filled-tonal-button-label-text-color: var(--text);
+  --md-filled-tonal-button-label-text-font: inherit;
+  --md-filled-tonal-button-label-text-size: 14px;
+}
+
+md-text-button.chip {
+  --md-text-button-container-height: 32px;
+  --md-text-button-label-text-color: var(--accent);
+  --md-text-button-label-text-font: inherit;
+  --md-text-button-label-text-size: 14px;
+}
+
+md-filled-tonal-icon-button.power-btn {
+  --md-filled-tonal-icon-button-container-color: var(--surface-highest);
+  --md-filled-tonal-icon-button-icon-color: var(--muted);
+  --md-filled-tonal-icon-button-icon-size: 20px;
+}
+
+md-filled-tonal-icon-button.power-btn.on {
+  --md-filled-tonal-icon-button-container-color: rgba(34, 197, 94, 0.2);
+  --md-filled-tonal-icon-button-icon-color: var(--green);
+}
+
+md-filled-tonal-icon-button.lock-fab {
+  --md-filled-tonal-icon-button-container-color: var(--surface-highest);
+  --md-filled-tonal-icon-button-icon-color: var(--muted);
+  --md-filled-tonal-icon-button-icon-size: 20px;
+}
+
+md-filled-tonal-icon-button.lock-fab.locked {
+  --md-filled-tonal-icon-button-container-color: var(--accent);
+  --md-filled-tonal-icon-button-icon-color: var(--on-accent);
+}
+
+md-filled-tonal-button.seg-btn {
+  --md-filled-tonal-button-container-height: 56px;
+  --md-filled-tonal-button-container-color: var(--surface-highest);
+  --md-filled-tonal-button-container-shape: 8px;
+  --md-filled-tonal-button-label-text-color: var(--text);
+  --md-filled-tonal-button-label-text-font: inherit;
+  --md-filled-tonal-button-label-text-size: 15px;
+  --md-filled-tonal-button-label-text-weight: 500;
+  --md-filled-tonal-button-container-elevation: 0;
+  --md-filled-tonal-button-leading-space: 8px;
+  --md-filled-tonal-button-trailing-space: 8px;
+}
+
+md-filled-tonal-button.seg-btn:first-child {
+  --md-filled-tonal-button-container-shape-start-start: 999px;
+  --md-filled-tonal-button-container-shape-end-start: 999px;
+}
+
+md-filled-tonal-button.seg-btn:last-child {
+  --md-filled-tonal-button-container-shape-start-end: 999px;
+  --md-filled-tonal-button-container-shape-end-end: 999px;
+}
+
+md-filled-tonal-button.seg-btn.active {
+  --md-filled-tonal-button-container-shape: 999px;
+  --md-filled-tonal-button-container-color: var(--accent);
+  --md-filled-tonal-button-label-text-color: var(--on-accent);
+}
+
+md-filled-tonal-button.seg-btn.pill {
+  --md-filled-tonal-button-container-height: 48px;
+}
+
+md-outlined-icon-button.step-btn {
+  --md-outlined-icon-button-icon-color: var(--text);
+  --md-outlined-icon-button-icon-size: 20px;
+  --md-outlined-icon-button-outline-color: var(--outline);
+}
+
+md-filled-tonal-button.big-btn {
+  --md-filled-tonal-button-container-height: 56px;
+  --md-filled-tonal-button-container-shape: 999px;
+  --md-filled-tonal-button-container-color: var(--accent-container);
+  --md-filled-tonal-button-label-text-color: var(--text);
+  --md-filled-tonal-button-label-text-font: inherit;
+  --md-filled-tonal-button-label-text-size: 16px;
+}
+
+md-filled-button.big-btn.stop {
+  --md-filled-button-container-height: 56px;
+  --md-filled-button-container-shape: 999px;
+  --md-filled-button-container-color: var(--red);
+  --md-filled-button-label-text-color: #fff;
+  --md-filled-button-label-text-font: inherit;
+  --md-filled-button-label-text-size: 16px;
+}
+
+md-filled-tonal-button.fx-tile {
+  --md-filled-tonal-button-container-height: 96px;
+  --md-filled-tonal-button-container-shape: 32px;
+  --md-filled-tonal-button-container-color: var(--surface-high);
+  --md-filled-tonal-button-label-text-color: var(--text);
+  --md-filled-tonal-button-label-text-font: inherit;
+  --md-filled-tonal-button-container-elevation: 0;
+  --md-filled-tonal-button-leading-space: 8px;
+  --md-filled-tonal-button-trailing-space: 8px;
+  touch-action: pan-y;
+}
+
+md-filled-tonal-button.fx-tile.active {
+  --md-filled-tonal-button-container-shape: 16px;
+  --md-filled-tonal-button-container-color: var(--accent);
+  --md-filled-tonal-button-label-text-color: var(--on-accent);
+}
+
+md-filled-tonal-button.fx-tile.duplicate {
+  opacity: 0.35;
+}
+
+md-filled-tonal-button.fx-tile.duplicate.active {
+  opacity: 1;
+}
+
+md-filled-tonal-button.fx-tile.pressed {
+  transform: scale(0.97);
+}
+
+.fx-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.fx-content md-icon {
+  --md-icon-size: 24px;
+  font-size: 24px;
+}
+
+.fx-subtitle {
+  font-size: 0.68rem;
+  font-weight: 400;
+  opacity: 0.72;
+}
+
+md-outlined-button.mini-btn,
+md-filled-tonal-button.mini-btn,
+md-text-button.mini-btn {
+  --md-outlined-button-container-height: 36px;
+  --md-filled-tonal-button-container-height: 36px;
+  --md-text-button-container-height: 36px;
+  --md-outlined-button-container-shape: 999px;
+  --md-filled-tonal-button-container-shape: 999px;
+  --md-outlined-button-leading-space: 16px;
+  --md-outlined-button-trailing-space: 16px;
+  --md-filled-tonal-button-leading-space: 16px;
+  --md-filled-tonal-button-trailing-space: 16px;
+  --md-outlined-button-label-text-color: var(--text);
+  --md-outlined-button-label-text-font: inherit;
+  --md-filled-tonal-button-label-text-font: inherit;
+  --md-outlined-button-label-text-size: 14px;
+  --md-filled-tonal-button-label-text-size: 14px;
+}
+
+md-filled-tonal-button.mini-btn.fill {
+  --md-filled-tonal-button-container-color: var(--accent-container);
+  --md-filled-tonal-button-label-text-color: var(--accent);
+}

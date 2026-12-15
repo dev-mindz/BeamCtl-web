@@ -304,20 +304,28 @@ function bleLog(msg) {
  * 5. CONTROLLER & EFFECTS ENGINE (LightController.kt & EffectsEngine)
  * ==========================================================================*/
 const EFFECTS = [
-  { id: 'WIG_WAG',      title: 'Wig-wag',      icon: 'swap_horiz' },
-  { id: 'N_STROBE',     title: '3x strobe',    icon: 'bolt' },
-  { id: 'STACK',        title: 'Stack',        icon: 'layers' },
-  { id: 'COLOR_SHIFT',  title: 'Color shift',  icon: 'contrast' },
-  { id: 'RAPID_STROBE', title: 'Rapid strobe', icon: 'bolt' },
-  { id: 'PULSE',        title: 'Pulse',        icon: 'waves' },
-  { id: 'SWEEP',        title: 'Sweep',        icon: 'linear_scale' },
-  { id: 'CHECKER',      title: 'Checker',      icon: 'grid_on' },
-  { id: 'HW_FLASH',     title: 'HW flash',     icon: 'memory' }
+  { id: 'WIG_WAG', title: 'WIG-WAG', subtitle: 'Left / right flash', icon: 'swap_horiz' },
+  { id: 'TRIPLE_STROBE', title: 'STROBE', subtitle: '#x left, #x right', icon: 'bolt' },
+  { id: 'STACK', title: 'STACK', subtitle: '#x on, then #x off', icon: 'layers' },
+  { id: 'COLOR_SHIFT', title: 'COLOR SHIFT', subtitle: 'White to yellow fade', icon: 'contrast' },
+  { id: 'RAPID_STROBE', title: 'RAPID STROBE', subtitle: 'All lights', icon: 'bolt' },
+  { id: 'PULSE', title: 'PULSE', subtitle: 'Breathing', icon: 'waves' },
+  { id: 'GRID_SWEEP', title: 'SWEEP', subtitle: 'Knight Rider', icon: 'linear_scale' },
+  { id: 'CHECKERBOARD', title: 'CHECKER', subtitle: 'Diagonal flash', icon: 'grid_on' },
+  { id: 'HW_FLASH', title: 'HW FLASH', subtitle: 'Built-in firmware', icon: 'memory' },
+  { id: 'DEMO', title: 'DEMO', subtitle: 'Showcase of everything', icon: 'auto_awesome' }
 ];
 
+const EFFECT_ALIASES = {
+  N_STROBE: 'TRIPLE_STROBE',
+  SWEEP: 'GRID_SWEEP',
+  CHECKER: 'CHECKERBOARD'
+};
+
 let runningGroups = [];
+let leadGroup = null;
 let fxSettings = {
-  speed: 0.55,
+  speed: 0.625,
   mode: 'INDEPENDENT',
   multicolor: false,
   alternate: false,
@@ -326,13 +334,49 @@ let fxSettings = {
 };
 
 function speedToMs(speed01) {
-  return Math.round(500 * Math.pow(35 / 500, Math.max(0, Math.min(1, speed01))));
+  const speed = Math.max(0, Math.min(1, speed01));
+  return Math.floor(1500 * Math.pow(80 / 1500, speed));
+}
+
+function strobeFlashMs(speed = fxSettings.speed) {
+  return Math.max(30, Math.min(400, Math.floor(speedToMs(speed) / 4)));
+}
+
+function effectTitle(id, count = fxSettings.flashCount) {
+  const fx = EFFECTS.find(item => item.id === id);
+  if (!fx) return id;
+  return fx.id === 'TRIPLE_STROBE' ? `${count}x STROBE` : fx.title;
+}
+
+function canonicalEffectId(id) {
+  return EFFECT_ALIASES[id] || id;
 }
 
 function selectedIndices() {
   const all = appState.slots.map((_, i) => i);
   if (selection === null) return all;
   return all.filter(i => selection.has(i));
+}
+
+function effectTargetIndices() {
+  const selected = selectedIndices();
+  return selected.length ? selected : appState.slots.map((_, index) => index);
+}
+
+function reconcileLeadSelection() {
+  if (!leadGroup) return;
+  const selected = selectedIndices();
+  if (!selected.length) return;
+  const leaving = leadGroup.targets.filter(index => !selected.includes(index));
+  if (!leaving.length) return;
+
+  const current = leadGroup;
+  const staying = current.targets.filter(index => selected.includes(index));
+  const id = current.id;
+  const settings = { ...current.settings };
+  retireGroup(current);
+  if (staying.length) launchGroup(createEffectGroup(id, staying, settings), true, false);
+  launchGroup(createEffectGroup(id, leaving, settings), false, false);
 }
 
 function focusIndex() {
@@ -370,7 +414,7 @@ function cancelFade(idx) {
   }
 }
 
-function fadeSlotTo(idx, targetColor, targetBright, durationMs = 200) {
+function fadeSlotTo(idx, targetColor, targetBright, durationMs = 200, smooth = false) {
   const slot = appState.slots[idx];
   if (!slot) return;
 
@@ -383,7 +427,7 @@ function fadeSlotTo(idx, targetColor, targetBright, durationMs = 200) {
   const duration = Math.max(1, durationMs);
   const animate = now => {
     const progress = Math.min(1, (now - startedAt) / duration);
-    const t = 1 - Math.pow(1 - progress, 3);
+    const t = smooth ? progress * progress * (3 - 2 * progress) : 1 - Math.pow(1 - progress, 3);
     const c = start.color + (targetColor - start.color) * t;
     const b = start.brightness + (targetBright - start.brightness) * t;
     livePreview[idx] = { color: c, brightness: b };
@@ -481,9 +525,17 @@ function releaseLampsFromEffects(indices) {
       delete livePreview[i];
     });
     g.targets = g.targets.filter(i => !indices.includes(i));
+    if (released.length && g.targets.length && g.id !== 'HW_FLASH') {
+      if (g.timer) clearTimeout(g.timer);
+      g.timer = null;
+      if (g.id === 'DEMO') beginDemo(g);
+      else initializePattern(g, g.id);
+      tickGroup(g);
+    }
   });
-  runningGroups.filter(g => g.targets.length === 0).forEach(g => clearInterval(g.timer));
+  runningGroups.filter(g => g.targets.length === 0).forEach(g => clearTimeout(g.timer));
   runningGroups = runningGroups.filter(g => g.targets.length > 0);
+  if (leadGroup && !leadGroup.targets.length) leadGroup = null;
 }
 
 async function sendHwFlash(slotIdx, on) {
@@ -499,142 +551,586 @@ async function sendHwFlash(slotIdx, on) {
   }
 }
 
-function startEffect(fxId) {
-  const targets = selectedIndices();
+function slotTargets(group) {
+  return group.targets
+    .map(index => appState.slots[index])
+    .filter(Boolean)
+    .map(slot => ({ index: slot.index, row: slot.row, col: slot.col }));
+}
+
+function groupEmit(group, index, color, level, allowMulti = true, invertible = true) {
+  const slot = appState.slots[index];
+  if (!slot) return;
+  const settings = group.settings;
+  const inputLevel = Math.max(0, Math.min(100, level));
+  const outputLevel = invertible && settings.invert ? 100 - inputLevel : inputLevel;
+  const baseColor = color ?? group.demoColor ?? slot.color;
+  const baseBrightness = group.demoBright ?? slot.brightness;
+  let brightness = outputLevel <= 0 ? 0 : Math.max(1, outputLevel / 100 * baseBrightness);
+  let outputColor = baseColor;
+
+  if (allowMulti && settings.multicolor && brightness > 0) {
+    if ((group.lastLevel[index] ?? 0) <= 0) group.flip[index] = !(group.flip[index] ?? true);
+    outputColor = group.flip[index] ? 0 : 100;
+  } else if (allowMulti && settings.alternate) {
+    outputColor = group.round % 2 === 0 ? 0 : 100;
+  }
+
+  group.lastLevel[index] = brightness;
+  if (group.blendMs > 0) {
+    const progress = Math.min(1, (performance.now() - group.blendStart) / group.blendMs);
+    if (progress < 1) {
+      const t = progress * progress * (3 - 2 * progress);
+      const baseline = group.baseline.get(index);
+      if (baseline) {
+        outputColor = baseline.color + (outputColor - baseline.color) * t;
+        brightness = baseline.brightness + (brightness - baseline.brightness) * t;
+      }
+    } else {
+      group.blendMs = 0;
+    }
+  }
+
+  livePreview[index] = { color: outputColor, brightness };
+  sendFrameToSlot(index, outputColor, brightness);
+}
+
+function showGroup(group, indices, on) {
+  indices.forEach(index => groupEmit(group, index, null, on ? 100 : 0));
+}
+
+function initializePattern(group, id) {
+  group.patternId = id;
+  group.patternState = {};
+  const targets = slotTargets(group);
+  if (id === 'PULSE') {
+    group.phase = Math.PI;
+    group.waveOffsets = waveOffsets(targets, group.settings.mode === 'SYNCED');
+  } else if (id === 'COLOR_SHIFT') {
+    const color = appState.slots[group.targets[0]]?.color ?? 100;
+    group.phase = Math.acos(Math.max(-1, Math.min(1, (color - 50) / 50)));
+    group.waveOffsets = waveOffsets(targets, group.settings.mode === 'SYNCED');
+  }
+}
+
+function waveOffsets(targets, synced) {
+  const path = [...targets].sort((a, b) => {
+    if (appState.cols <= 1) return a.row - b.row;
+    return a.col - b.col || (a.col % 2 === 0 ? a.row - b.row : b.row - a.row);
+  });
+  return Object.fromEntries(path.map((target, index) => [
+    target.index,
+    synced || path.length <= 1 ? 0 : 2 * Math.PI * index / path.length
+  ]));
+}
+
+function sweepPath(indices) {
+  return [...indices].sort((a, b) => {
+    const x = appState.slots[a];
+    const y = appState.slots[b];
+    if (!x || !y) return a - b;
+    if (appState.cols <= 1) return x.row - y.row;
+    return x.col - y.col || (x.col % 2 === 0 ? x.row - y.row : y.row - x.row);
+  });
+}
+
+function sideGroups(group) {
+  if (group.settings.mode === 'SYNCED') return [group.targets.slice(), []];
+  const left = [];
+  const right = [];
+  group.targets.forEach(index => {
+    const slot = appState.slots[index];
+    if (!slot) return;
+    const side = appState.cols > 1
+      ? (slot.col < Math.ceil(appState.cols / 2) ? left : right)
+      : (slot.row < Math.ceil(appState.rows / 2) ? left : right);
+    side.push(index);
+  });
+  return [left, right];
+}
+
+function scheduleGroup(group, delayMs) {
+  if (!runningGroups.includes(group)) return;
+  let wait = Math.max(0, delayMs);
+  if (group.id === 'DEMO' && Number.isFinite(group.demoEndsAt)) {
+    wait = Math.min(wait, Math.max(0, group.demoEndsAt - performance.now()));
+  }
+  group.timer = setTimeout(() => {
+    group.timer = null;
+    tickGroup(group);
+  }, wait);
+}
+
+function tickGroup(group) {
+  if (!runningGroups.includes(group)) return;
+  if (group.id === 'DEMO') tickDemo(group);
+  else tickPattern(group, group.id);
+  renderNowAndGridOnly();
+}
+
+function tickPattern(group, id) {
+  const state = group.patternState;
+  const targets = group.targets.slice();
+  const [left, right] = sideGroups(group);
+  const half = Math.max(30, Math.floor(speedToMs(group.settings.speed) / 2));
+  const targetsFor = side => side === 0 ? left : right;
+
+  switch (id) {
+    case 'WIG_WAG': {
+      if ((state.phase ?? 0) === 0) {
+        showGroup(group, left, true);
+        showGroup(group, right, false);
+        state.phase = 1;
+      } else {
+        showGroup(group, left, false);
+        showGroup(group, right, true);
+        state.phase = 0;
+        group.round++;
+      }
+      scheduleGroup(group, half);
+      break;
+    }
+
+    case 'CHECKERBOARD': {
+      const synced = group.settings.mode === 'SYNCED';
+      const even = synced ? targets : targets.filter(index => {
+        const slot = appState.slots[index];
+        return slot && (slot.row + slot.col) % 2 === 0;
+      });
+      const odd = synced ? [] : targets.filter(index => {
+        const slot = appState.slots[index];
+        return slot && (slot.row + slot.col) % 2 !== 0;
+      });
+      if ((state.phase ?? 0) === 0) {
+        showGroup(group, even, true);
+        showGroup(group, odd, false);
+        state.phase = 1;
+      } else {
+        showGroup(group, even, false);
+        showGroup(group, odd, true);
+        state.phase = 0;
+        group.round++;
+      }
+      scheduleGroup(group, half);
+      break;
+    }
+
+    case 'TRIPLE_STROBE': {
+      if (!state.started) {
+        state.started = true;
+        state.groups = [left, right].filter(items => items.length);
+        state.side = 0;
+        state.flashes = 0;
+        state.phase = 'on';
+        showGroup(group, targets, false);
+        const current = targetsFor(state.groups[state.side] === left ? 0 : 1);
+        showGroup(group, targets.filter(index => !current.includes(index)), false);
+        showGroup(group, current, true);
+        scheduleGroup(group, Math.max(35, Math.min(120, Math.floor(speedToMs(group.settings.speed) / 8))));
+        break;
+      }
+      if (state.phase === 'on') {
+        showGroup(group, state.groups[state.side], false);
+        state.flashes++;
+        state.phase = 'off';
+        scheduleGroup(group, Math.max(35, Math.min(120, Math.floor(speedToMs(group.settings.speed) / 8))));
+      } else if (state.phase === 'off') {
+        if (state.flashes < group.settings.flashCount) {
+          showGroup(group, state.groups[state.side], true);
+          state.phase = 'on';
+          scheduleGroup(group, Math.max(35, Math.min(120, Math.floor(speedToMs(group.settings.speed) / 8))));
+        } else {
+          state.phase = 'pause';
+          scheduleGroup(group, half);
+        }
+      } else {
+        state.side++;
+        if (state.side >= state.groups.length) {
+          state.side = 0;
+          group.round++;
+        }
+        state.flashes = 0;
+        state.phase = 'on';
+        const current = state.groups[state.side];
+        showGroup(group, targets.filter(index => !current.includes(index)), false);
+        showGroup(group, current, true);
+        scheduleGroup(group, Math.max(35, Math.min(120, Math.floor(speedToMs(group.settings.speed) / 8))));
+      }
+      break;
+    }
+
+    case 'STACK': {
+      if (!state.started) {
+        state.started = true;
+        state.groups = group.settings.mode === 'SYNCED' ? [targets] : targets.slice().sort((a, b) => a - b).map(index => [index]);
+        state.group = 0;
+        state.stayOn = true;
+        state.flashes = 0;
+        state.phase = 'off';
+        showGroup(group, targets, false);
+        showGroup(group, state.groups[0], false);
+        scheduleGroup(group, Math.max(35, Math.min(120, Math.floor(speedToMs(group.settings.speed) / 8))));
+        break;
+      }
+      if (state.phase === 'off') {
+        showGroup(group, state.groups[state.group], state.stayOn);
+        state.flashes++;
+        state.phase = 'on';
+        scheduleGroup(group, Math.max(35, Math.min(120, Math.floor(speedToMs(group.settings.speed) / 8))));
+      } else if (state.phase === 'on') {
+        if (state.flashes < group.settings.flashCount) {
+          showGroup(group, state.groups[state.group], !state.stayOn);
+          state.phase = 'off';
+          scheduleGroup(group, Math.max(35, Math.min(120, Math.floor(speedToMs(group.settings.speed) / 8))));
+        } else {
+          showGroup(group, state.groups[state.group], state.stayOn);
+          state.phase = 'pause';
+          scheduleGroup(group, half);
+        }
+      } else {
+        state.group++;
+        if (state.group >= state.groups.length) {
+          state.group = 0;
+          if (state.stayOn) state.stayOn = false;
+          else {
+            state.stayOn = true;
+            group.round++;
+          }
+        }
+        state.flashes = 0;
+        state.phase = 'off';
+        showGroup(group, state.groups[state.group], !state.stayOn);
+        scheduleGroup(group, Math.max(35, Math.min(120, Math.floor(speedToMs(group.settings.speed) / 8))));
+      }
+      break;
+    }
+
+    case 'GRID_SWEEP': {
+      if (!state.path) {
+        state.path = sweepPath(targets);
+        const n = state.path.length;
+        state.sequence = n <= 1 ? [0] : [...Array(n).keys(), ...Array.from({ length: n - 2 }, (_, index) => n - 2 - index)];
+        state.index = 0;
+        state.dark = false;
+      }
+      if (state.dark) {
+        showGroup(group, targets, false);
+        state.dark = false;
+        state.index = 0;
+        group.round++;
+        scheduleGroup(group, half);
+      } else {
+        const active = state.path[state.sequence[state.index]];
+        showGroup(group, targets.filter(index => index !== active), false);
+        if (active !== undefined) showGroup(group, [active], true);
+        state.index++;
+        if (state.index >= state.sequence.length) {
+          if (state.path.length <= 1) state.dark = true;
+          else {
+            state.index = 0;
+            group.round++;
+          }
+        }
+        scheduleGroup(group, half);
+      }
+      break;
+    }
+
+    case 'PULSE': {
+      const period = Math.max(600, speedToMs(group.settings.speed) * 4);
+      targets.forEach(index => {
+        const phase = group.phase + (group.waveOffsets[index] || 0);
+        const level = 100 * (0.5 - 0.5 * Math.cos(phase));
+        const color = !group.settings.multicolor && !group.settings.alternate
+          ? null
+          : (Math.floor(phase / (2 * Math.PI)) % 2 === 0 ? 100 : 0);
+        groupEmit(group, index, color, level, false);
+      });
+      group.phase += 2 * Math.PI * 40 / period;
+      scheduleGroup(group, 40);
+      break;
+    }
+
+    case 'COLOR_SHIFT': {
+      const period = Math.max(500, speedToMs(group.settings.speed) * 3);
+      targets.forEach(index => {
+        const phase = group.phase + (group.waveOffsets[index] || 0);
+        groupEmit(group, index, 50 + 50 * Math.cos(phase), 100, false, false);
+      });
+      group.phase += 2 * Math.PI * 40 / period;
+      scheduleGroup(group, 40);
+      break;
+    }
+
+    case 'RAPID_STROBE': {
+      if (state.phase !== 'off') {
+        showGroup(group, targets, true);
+        state.phase = 'off';
+      } else {
+        showGroup(group, targets, false);
+        state.flashes = (state.flashes || 0) + 1;
+        if (state.flashes >= group.settings.flashCount) {
+          state.flashes = 0;
+          group.round++;
+        }
+        state.phase = 'on';
+      }
+      scheduleGroup(group, strobeFlashMs(group.settings.speed));
+      break;
+    }
+  }
+}
+
+function effectCycle(id, rows, cols, mode) {
+  const all = Array.from({ length: rows * cols }, (_, index) => index);
+  const rowOf = index => Math.floor(index / cols);
+  const colOf = index => index % cols;
+  const sideOf = index => mode === 'SYNCED'
+    ? 0
+    : cols > 1
+      ? (colOf(index) < Math.ceil(cols / 2) ? 0 : 1)
+      : (rowOf(index) < Math.ceil(rows / 2) ? 0 : 1);
+  if (id === 'WIG_WAG') {
+    return [all.filter(index => sideOf(index) === 0), all.filter(index => sideOf(index) === 1)];
+  }
+  if (id === 'CHECKERBOARD') {
+    return mode === 'SYNCED'
+      ? [all, []]
+      : [
+          all.filter(index => (rowOf(index) + colOf(index)) % 2 === 0),
+          all.filter(index => (rowOf(index) + colOf(index)) % 2 !== 0)
+        ];
+  }
+  if (id === 'GRID_SWEEP') {
+    const path = all.sort((a, b) => cols <= 1
+      ? rowOf(a) - rowOf(b)
+      : colOf(a) - colOf(b) || (colOf(a) % 2 === 0 ? rowOf(a) - rowOf(b) : rowOf(b) - rowOf(a)));
+    const n = path.length;
+    if (n <= 1) return [[path[0]], []];
+    const sequence = n <= 1 ? [0] : [...Array(n).keys(), ...Array.from({ length: n - 2 }, (_, index) => n - 2 - index)];
+    return sequence.map(index => [path[index]]);
+  }
+  return null;
+}
+
+function duplicateEffect(id, rows = appState.rows, cols = appState.cols, mode = fxSettings.mode) {
+  const candidates = ['WIG_WAG', 'GRID_SWEEP', 'CHECKERBOARD'];
+  const index = candidates.indexOf(id);
+  if (index < 0) return null;
+  const mine = effectCycle(id, rows, cols, mode);
+  for (const other of candidates.slice(0, index)) {
+    const theirs = effectCycle(other, rows, cols, mode);
+    if (theirs.length === mine.length && theirs.some((_, offset) =>
+      theirs.every((cycle, i) => cycle.join(',') === mine[(i + offset) % mine.length].join(','))
+    )) return other;
+  }
+  return null;
+}
+
+function beginDemo(group) {
+  group.demoEffects = ['WIG_WAG', 'TRIPLE_STROBE', 'STACK', 'GRID_SWEEP', 'CHECKERBOARD', 'PULSE', 'COLOR_SHIFT', 'RAPID_STROBE']
+    .filter(id => duplicateEffect(id, appState.rows, appState.cols, group.settings.mode) === null);
+  group.demoIndex = -1;
+  group.demoPhase = 'colors';
+  group.demoStartedAt = performance.now();
+  group.demoEndsAt = group.demoStartedAt + 6000;
+  group.demoColor = null;
+  group.demoBright = 100;
+  group.demoTitle = 'DEMO · COLORS';
+  group.patternState = {};
+}
+
+function startDemoEffect(group, index) {
+  const looks = [[100, 100], [50, 70], [0, 100], [100, 45], [0, 60], [50, 100]];
+  const id = group.demoEffects[index];
+  const [color, brightness] = looks[index % looks.length];
+  group.demoPhase = 'effect';
+  group.demoIndex = index;
+  group.demoEffect = id;
+  group.demoColor = color;
+  group.demoBright = brightness;
+  group.demoTitle = `DEMO · ${effectTitle(id, group.settings.flashCount).toUpperCase()}`;
+  group.demoEndsAt = performance.now() + (id === 'PULSE' || id === 'COLOR_SHIFT' ? 7000 : 5000);
+  initializePattern(group, id);
+  group.id = 'DEMO';
+}
+
+function tickDemo(group) {
+  const now = performance.now();
+  if (now >= group.demoEndsAt) {
+    if (group.demoPhase === 'colors') {
+      startDemoEffect(group, 0);
+    } else {
+      showGroup(group, group.targets, false);
+      const next = group.demoIndex + 1;
+      if (next >= group.demoEffects.length) beginDemo(group);
+      else startDemoEffect(group, next);
+    }
+    tickDemo(group);
+    return;
+  }
+
+  if (group.demoPhase === 'colors') {
+    const progress = Math.min(1, (now - group.demoStartedAt) / 6000);
+    group.demoColor = 100 - 100 * progress;
+    group.demoBright = 100;
+    const level = 60 + 40 * Math.cos(2 * Math.PI * progress);
+    group.targets.forEach(index => groupEmit(group, index, group.demoColor, level, false, false));
+    scheduleGroup(group, 40);
+  } else {
+    tickPattern(group, group.demoEffect);
+  }
+}
+
+function createEffectGroup(id, targets, settings = fxSettings) {
+  return {
+    id,
+    targets: targets.slice(),
+    settings: { ...settings },
+    round: 0,
+    timer: null,
+    lastLevel: {},
+    flip: {},
+    baseline: new Map(targets.map(index => [
+      index,
+      livePreview[index] || { color: getSlotState(index).color, brightness: getSlotState(index).brightness }
+    ])),
+    blendStart: performance.now(),
+    blendMs: id === 'PULSE' || id === 'COLOR_SHIFT' ? 700 : 0
+  };
+}
+
+function retireGroup(group) {
+  clearTimeout(group.timer);
+  runningGroups = runningGroups.filter(item => item !== group);
+  if (leadGroup === group) leadGroup = null;
+  if (group.id === 'HW_FLASH') group.targets.forEach(index => sendHwFlash(index, false));
+}
+
+function launchGroup(group, isLead, redraw = true) {
+  runningGroups.push(group);
+  if (isLead) leadGroup = group;
+  if (group.id === 'HW_FLASH') {
+    group.targets.forEach(index => {
+      const state = getSlotState(index);
+      livePreview[index] = { color: state.color, brightness: state.brightness };
+      sendFrameToSlot(index, state.color, state.brightness);
+      sendHwFlash(index, true);
+    });
+  } else if (group.id === 'DEMO') {
+    beginDemo(group);
+    tickDemo(group);
+  } else {
+    initializePattern(group, group.id);
+    tickGroup(group);
+  }
+  if (redraw) renderAll();
+}
+
+function restartGroup(group) {
+  startEffect(group.id, group.targets.slice());
+}
+
+function startEffect(fxId, targetIndices = null) {
+  fxId = canonicalEffectId(fxId);
+  if (!EFFECTS.some(effect => effect.id === fxId)) return;
+  const targets = targetIndices ? targetIndices.slice() : effectTargetIndices();
   if (!targets.length) return;
   targets.forEach(cancelFade);
 
   appState.offLamps = appState.offLamps.filter(i => !targets.includes(i));
   saveConfig();
 
-  const existing = runningGroups.find(
-    g => g.id === fxId && g.targets.length === targets.length && targets.every(t => g.targets.includes(t))
-  );
-  if (existing) {
-    stopAllEffects();
-    return;
+  const previousLead = leadGroup;
+  if (previousLead) {
+    const detachedTargets = previousLead.targets.filter(index => !targets.includes(index));
+    const detachedId = previousLead.id;
+    const detachedSettings = { ...previousLead.settings };
+    retireGroup(previousLead);
+    if (detachedTargets.length) {
+      launchGroup(createEffectGroup(detachedId, detachedTargets, detachedSettings), false, false);
+    }
   }
 
   releaseLampsFromEffects(targets);
+  launchGroup(createEffectGroup(fxId, targets), true);
+}
 
-  const group = {
-    id: fxId,
-    targets: [...targets],
-    settings: { ...fxSettings },
-    step: 0,
-    timer: null
-  };
+function bindEffectTile(button, fxId) {
+  button.addEventListener('pointerdown', event => {
+    if (locked || event.isPrimary === false || (event.button !== undefined && event.button !== 0)) return;
+    const targets = effectTargetIndices().slice();
+    const wasActive = Boolean(leadGroup && leadGroup.id === fxId);
+    const pointerId = event.pointerId;
+    const startX = event.clientX;
+    const startY = event.clientY;
+    const startedAt = performance.now();
+    let moved = false;
+    let started = false;
+    let holdTimer;
 
-  if (fxId === 'HW_FLASH') {
-    targets.forEach(i => {
-      livePreview[i] = { color: getSlotState(i).color, brightness: 100 };
-      sendHwFlash(i, true);
-    });
-    runningGroups.push(group);
-    renderAll();
-    return;
-  }
-
-  const runTick = () => {
-    const s = group.settings;
-    const tList = group.targets;
-    const n = tList.length;
-    const step = group.step++;
-
-    tList.forEach((slotIdx, pos) => {
-      const base = getSlotState(slotIdx);
-      let active = false;
-      let brightFactor = 1;
-      let colorOverride = null;
-
-      const idxForPos = s.mode === 'SYNCED' ? 0 : pos;
-      const countForPos = s.mode === 'SYNCED' ? 1 : n;
-
-      switch (group.id) {
-        case 'WIG_WAG':
-          active = (step % 2) === (idxForPos % 2);
-          break;
-        case 'RAPID_STROBE':
-          active = (step % 2) === 0;
-          break;
-        case 'N_STROBE': {
-          const burstLen = s.flashCount * 2 + 2;
-          const totalCycle = burstLen * Math.max(1, countForPos);
-          const inCycle = step % totalCycle;
-          const myStart = idxForPos * burstLen;
-          const local = inCycle - myStart;
-          active = local >= 0 && local < s.flashCount * 2 && (local % 2 === 0);
-          break;
-        }
-        case 'STACK': {
-          const cycle = countForPos + 2;
-          const phase = step % cycle;
-          active = phase <= idxForPos && phase < countForPos + 1;
-          break;
-        }
-        case 'SWEEP':
-          active = (step % Math.max(1, countForPos)) === idxForPos;
-          break;
-        case 'CHECKER': {
-          const slot = appState.slots[slotIdx];
-          const parity = (slot.row + slot.col) % 2;
-          active = (step % 2) === parity;
-          break;
-        }
-        case 'PULSE': {
-          const phase = ((step + idxForPos * 3) % 16) / 16;
-          brightFactor = 0.1 + 0.9 * (0.5 - 0.5 * Math.cos(phase * Math.PI * 2));
-          active = true;
-          break;
-        }
-        case 'COLOR_SHIFT': {
-          const phase = ((step + idxForPos * 4) % 20) / 20;
-          colorOverride = (0.5 - 0.5 * Math.cos(phase * Math.PI * 2)) * 100;
-          active = true;
-          break;
-        }
+    const removeListeners = () => {
+      clearTimeout(holdTimer);
+      button.classList.remove('pressed');
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onCancel);
+    };
+    const stopStartedEffect = () => stopAllEffects();
+    const onMove = moveEvent => {
+      if (moveEvent.pointerId !== pointerId) return;
+      if (Math.hypot(moveEvent.clientX - startX, moveEvent.clientY - startY) > 10) {
+        moved = true;
+        if (started && !wasActive) stopStartedEffect();
+        removeListeners();
       }
-
-      if (s.invert && group.id !== 'PULSE' && group.id !== 'COLOR_SHIFT') {
-        active = !active;
+    };
+    const onUp = upEvent => {
+      if (upEvent.pointerId !== pointerId) return;
+      const heldMs = performance.now() - startedAt;
+      removeListeners();
+      if (moved) return;
+      if (wasActive) {
+        stopStartedEffect();
+      } else if (!started) {
+        startEffect(fxId, targets);
+      } else if (heldMs >= 300) {
+        stopStartedEffect();
       }
+    };
+    const onCancel = cancelEvent => {
+      if (cancelEvent.pointerId !== pointerId) return;
+      if (started && !wasActive) stopStartedEffect();
+      removeListeners();
+    };
 
-      let col = colorOverride !== null ? colorOverride : base.color;
-      if (s.multicolor) {
-        col = ((step + idxForPos) % 2 === 0) ? 100 : 0;
-      } else if (s.alternate) {
-        const round = Math.floor(step / Math.max(2, countForPos));
-        col = (round % 2 === 0) ? 100 : 0;
-      }
-
-      const br = active ? Math.round(base.brightness * brightFactor) : 0;
-      livePreview[slotIdx] = { color: col, brightness: br };
-      sendFrameToSlot(slotIdx, col, br);
-    });
-
-    renderNowAndGridOnly();
-  };
-
-  group.timer = setInterval(runTick, speedToMs(group.settings.speed));
-  runningGroups.push(group);
-  runTick();
-  renderAll();
+    button.classList.add('pressed');
+    window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onCancel);
+    holdTimer = setTimeout(() => {
+      if (moved || wasActive) return;
+      started = true;
+      startEffect(fxId, targets);
+    }, 180);
+  });
 }
 
 function stopAllEffects() {
-  runningGroups.forEach(g => {
-    clearInterval(g.timer);
+  const groups = runningGroups;
+  runningGroups = [];
+  leadGroup = null;
+  groups.forEach(g => {
+    clearTimeout(g.timer);
     if (g.id === 'HW_FLASH') {
       g.targets.forEach(i => sendHwFlash(i, false));
     }
     g.targets.forEach(i => {
       cancelFade(i);
-      delete livePreview[i];
       const st = getSlotState(i);
-      sendFrameToSlot(i, st.color, isSlotOn(i) ? st.brightness : 0);
+      fadeSlotTo(i, st.color, isSlotOn(i) ? st.brightness : 0, 700, true);
     });
   });
-  runningGroups = [];
   renderAll();
 }
 
@@ -655,7 +1151,7 @@ function panicReset() {
  * 6. PRESETS (P1 - P4)
  * ==========================================================================*/
 function savePreset(n) {
-  const activeGroup = runningGroups[0] || null;
+  const activeGroup = leadGroup || runningGroups[0] || null;
   appState.presets[n] = {
     states: appState.slots.map(s => ({ color: s.color, brightness: s.brightness })),
     power: appState.offLamps.length < appState.slots.length,
@@ -719,12 +1215,14 @@ function toggleTile(idx) {
   }
   lastSelected = cur.has(idx) ? idx : (selectOrder[selectOrder.length - 1] ?? idx);
   selection = (cur.size === appState.slots.length) ? null : cur;
+  reconcileLeadSelection();
   renderAll();
 }
 
 function selectAll() {
   if (locked) return;
   selection = (selectedIndices().length === appState.slots.length) ? new Set() : null;
+  reconcileLeadSelection();
   renderAll();
 }
 
@@ -745,6 +1243,7 @@ function syncSelection() {
   releaseLampsFromEffects(others);
   if (refGroup) {
     refGroup.targets.push(...others);
+    leadGroup = refGroup;
   } else {
     others.forEach(i => fadeSlotTo(i, refState.color, isSlotOn(i) ? refState.brightness : 0));
   }
@@ -863,7 +1362,7 @@ bindHold(
 let tapCount = 0;
 let lastTapAt = 0;
 document.getElementById('appRoot').addEventListener('pointerup', (e) => {
-  if (e.target.closest('button, input, .lamp-tile, .slot-map')) return;
+  if (e.target.closest('button, input, md-filled-button, md-filled-tonal-button, md-outlined-button, md-text-button, md-icon-button, md-filled-tonal-icon-button, md-outlined-icon-button, .lamp-tile, .slot-map')) return;
   const now = Date.now();
   tapCount = (now - lastTapAt < 500) ? tapCount + 1 : 1;
   lastTapAt = now;
@@ -952,35 +1451,35 @@ function toggleFxOpt(key) {
   fxSettings[key] = !fxSettings[key];
   if (key === 'multicolor' && fxSettings.multicolor) fxSettings.alternate = false;
   if (key === 'alternate' && fxSettings.alternate) fxSettings.multicolor = false;
-  runningGroups.forEach(g => g.settings = { ...fxSettings });
+  const group = leadGroup;
+  if (group) {
+    if (key === 'invert') group.settings.invert = fxSettings.invert;
+    else restartGroup(group);
+  }
   renderAll();
 }
 
 function setFxMode(m) {
   fxSettings.mode = m;
-  runningGroups.forEach(g => g.settings = { ...fxSettings });
+  const group = leadGroup;
+  if (group) restartGroup(group);
   renderAll();
 }
 
 function changeFlashCount(delta) {
   fxSettings.flashCount = Math.max(1, Math.min(10, fxSettings.flashCount + delta));
-  runningGroups.forEach(g => g.settings = { ...fxSettings });
+  const group = leadGroup;
+  if (group) {
+    if (group.id === 'TRIPLE_STROBE' || group.id === 'STACK') restartGroup(group);
+    else group.settings.flashCount = fxSettings.flashCount;
+  }
   renderAll();
 }
 
 document.getElementById('fxSpeedSlider').addEventListener('input', e => {
   fxSettings.speed = Number(e.target.value) / 100;
-  runningGroups.forEach(g => {
-    g.settings.speed = fxSettings.speed;
-    if (g.timer) {
-      clearInterval(g.timer);
-      const curTargets = [...g.targets];
-      const curId = g.id;
-      runningGroups = runningGroups.filter(x => x !== g);
-      selection = new Set(curTargets);
-      startEffect(curId);
-    }
-  });
+  const group = leadGroup;
+  if (group) group.settings.speed = fxSettings.speed;
   renderAll();
 });
 
@@ -1119,15 +1618,14 @@ function renderNowAndGridOnly() {
   const focus = focusIndex();
   const st = getSlotState(focus);
   const pv = livePreview[focus];
-  const activeGroup = runningGroups[0];
+  const activeGroup = leadGroup || runningGroups[0];
   const anyOn = sel.some(i => isSlotOn(i));
 
   const dispColor = pv ? pv.color : st.color;
   const dispBright = pv ? pv.brightness : (anyOn ? st.brightness : 0);
   const titleEl = document.getElementById('nowTitle');
   if (activeGroup) {
-    const fxObj = EFFECTS.find(e => e.id === activeGroup.id);
-    const fxName = activeGroup.id === 'N_STROBE' ? `${activeGroup.settings.flashCount}x strobe` : (fxObj?.title || activeGroup.id);
+    const fxName = activeGroup.demoTitle || effectTitle(activeGroup.id, activeGroup.settings.flashCount);
     titleEl.textContent = `${fxName} · ${kelvinOf(st.color)}K`;
   } else if (!anyOn) {
     titleEl.textContent = 'Lights off';
@@ -1183,6 +1681,12 @@ function renderNowAndGridOnly() {
       return `<div style="width:24px;height:24px;border-radius:50%;background:${br > 0 ? lampColorCss(col) : 'var(--surface-highest)'}"></div>`;
     }).join('');
   }
+  const previewTitle = document.getElementById('fxPreviewTitle');
+  if (previewTitle) {
+    previewTitle.textContent = activeGroup
+      ? (activeGroup.demoTitle || effectTitle(activeGroup.id, activeGroup.settings.flashCount))
+      : 'Off (solid light)';
+  }
 }
 
 function renderAll() {
@@ -1208,6 +1712,7 @@ function renderAll() {
   const powerOn = sel.some(i => isSlotOn(i));
   const pBtn = document.getElementById('btnPower');
   pBtn.disabled = sel.length === 0;
+  pBtn.selected = powerOn;
   pBtn.className = 'power-btn' + (powerOn ? ' on' : '');
 
   const grid = document.getElementById('lampGrid');
@@ -1218,9 +1723,9 @@ function renderAll() {
       tile.innerHTML = `
         <div class="tile-top">
           <div class="tile-status"><span class="dot"></span><span class="tile-br"></span></div>
-          <button class="tile-edit" title="Rename">
-            <span class="material-symbols-rounded" style="font-size:18px;">edit</span>
-          </button>
+          <md-icon-button class="tile-edit" title="Rename" aria-label="Rename">
+            <md-icon>edit</md-icon>
+          </md-icon-button>
         </div>
         <div class="tile-center">
           <span class="material-symbols-rounded bulb-icon">lightbulb</span>
@@ -1249,7 +1754,8 @@ function renderAll() {
   const allSel = sel.length === appState.slots.length;
   const selAllBtn = document.getElementById('btnSelectAll');
   selAllBtn.className = 'chip' + (allSel ? ' tonal' : ' empty');
-  selAllBtn.innerHTML = (allSel ? '<span class="material-symbols-rounded" style="font-size:18px;">check</span>' : '') + '<span>Select all</span>';
+  selAllBtn.toggleAttribute('has-icon', allSel);
+  selAllBtn.innerHTML = (allSel ? '<md-icon slot="icon">check</md-icon>' : '') + '<span>Select all</span>';
   selAllBtn.disabled = locked;
   document.getElementById('selCount').textContent = `${sel.length} of ${appState.slots.length}`;
 
@@ -1269,7 +1775,7 @@ function renderAll() {
   pRow.innerHTML = '';
   for (let n = 0; n < 4; n++) {
     const p = appState.presets[n];
-    const btn = document.createElement('button');
+    const btn = document.createElement('md-filled-tonal-button');
     btn.className = 'seg-btn' + (p ? '' : ' preset-empty');
     btn.disabled = locked;
     if (p && p.states[0]) {
@@ -1287,7 +1793,9 @@ function renderAll() {
   const fState = getSlotState(focusIndex());
   document.querySelectorAll('#ctButtons .seg-btn').forEach(b => {
     b.disabled = locked;
-    b.classList.toggle('active', Math.abs(Number(b.dataset.ct) - fState.color) < 1);
+    const active = Math.abs(Number(b.dataset.ct) - fState.color) < 1;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-pressed', String(active));
   });
   const brightnessButtons = Array.from(document.querySelectorAll('#brButtons .seg-btn'));
   brightnessButtons.forEach(button => { button.disabled = locked; });
@@ -1296,15 +1804,16 @@ function renderAll() {
     return Math.abs(value - fState.brightness) < Math.abs(nearest - fState.brightness) ? value : nearest;
   }, Number(brightnessButtons[0]?.dataset.br ?? 100));
   brightnessButtons.forEach(button => {
-    button.classList.toggle('active', Number(button.dataset.br) === nearestBrightness);
+    const active = Number(button.dataset.br) === nearestBrightness;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
   });
 
-  const activeGroup = runningGroups[0];
+  const activeGroup = leadGroup || runningGroups[0];
   const openFxBtn = document.getElementById('btnOpenEffects');
   const stopMainBtn = document.getElementById('btnMainStop');
   if (activeGroup) {
-    const fxObj = EFFECTS.find(e => e.id === activeGroup.id);
-    const fxName = activeGroup.id === 'N_STROBE' ? `${activeGroup.settings.flashCount}x strobe` : (fxObj?.title || activeGroup.id);
+    const fxName = activeGroup.demoTitle || effectTitle(activeGroup.id, activeGroup.settings.flashCount);
     openFxBtn.textContent = `${fxName} running · Open`;
     stopMainBtn.style.display = 'flex';
   } else {
@@ -1315,28 +1824,38 @@ function renderAll() {
   document.getElementById('optMulti').classList.toggle('active', fxSettings.multicolor);
   document.getElementById('optAlt').classList.toggle('active', fxSettings.alternate);
   document.getElementById('optInv').classList.toggle('active', fxSettings.invert);
+  document.getElementById('optMulti').setAttribute('aria-pressed', String(fxSettings.multicolor));
+  document.getElementById('optAlt').setAttribute('aria-pressed', String(fxSettings.alternate));
+  document.getElementById('optInv').setAttribute('aria-pressed', String(fxSettings.invert));
   document.getElementById('lblFlashCount').textContent = fxSettings.flashCount;
   document.getElementById('modeIndep').classList.toggle('active', fxSettings.mode === 'INDEPENDENT');
   document.getElementById('modeSync').classList.toggle('active', fxSettings.mode === 'SYNCED');
+  document.getElementById('modeIndep').setAttribute('aria-pressed', String(fxSettings.mode === 'INDEPENDENT'));
+  document.getElementById('modeSync').setAttribute('aria-pressed', String(fxSettings.mode === 'SYNCED'));
 
   const ms = speedToMs(fxSettings.speed);
   document.getElementById('lblSpeedInfo').textContent = `${(1000 / ms).toFixed(1)} Hz · ${ms} ms`;
   document.getElementById('fxSpeedSlider').value = Math.round(fxSettings.speed * 100);
   document.getElementById('fxPreviewTitle').textContent = activeGroup
-    ? (activeGroup.id === 'N_STROBE' ? `${activeGroup.settings.flashCount}x strobe` : EFFECTS.find(e => e.id === activeGroup.id)?.title)
+    ? (activeGroup.demoTitle || effectTitle(activeGroup.id, activeGroup.settings.flashCount))
     : 'Off (solid light)';
 
   const fxGrid = document.getElementById('fxGrid');
   fxGrid.innerHTML = '';
   EFFECTS.forEach(fx => {
-    const btn = document.createElement('button');
-    const isRunning = runningGroups.some(g => g.id === fx.id);
+    const btn = document.createElement('md-filled-tonal-button');
+    const isRunning = leadGroup?.id === fx.id;
     btn.className = 'fx-tile' + (isRunning ? ' active' : '');
-    const needsMulti = fx.id === 'CHECKER' && appState.slots.length < 3;
-    btn.disabled = (fx.id === 'SWEEP' && appState.slots.length < 2) || needsMulti;
-    const label = fx.id === 'N_STROBE' ? `${fxSettings.flashCount}x strobe` : fx.title;
-    btn.innerHTML = `<span class="material-symbols-rounded">${fx.icon}</span><span>${label}</span>`;
-    btn.onclick = () => startEffect(fx.id);
+    const duplicate = duplicateEffect(fx.id);
+    const subtitle = duplicate
+      ? `= ${effectTitle(duplicate)} · ${appState.rows}×${appState.cols}`
+      : (fx.subtitle || '').replace(/#/g, fxSettings.flashCount);
+    if (duplicate) btn.classList.add('duplicate');
+    btn.setAttribute('aria-pressed', String(isRunning));
+    btn.setAttribute('aria-label', `${effectTitle(fx.id)}${subtitle ? `, ${subtitle}` : ''}`);
+    btn.title = subtitle;
+    btn.innerHTML = `<span class="fx-content"><md-icon>${fx.icon}</md-icon><span>${effectTitle(fx.id)}</span></span>`;
+    bindEffectTile(btn, fx.id);
     fxGrid.appendChild(btn);
   });
 
@@ -1394,13 +1913,13 @@ function renderAll() {
         </div>
         <div class="dev-actions">
           <span class="badge-lamp">Lamp</span>
-          <button class="mini-btn" style="margin-left:auto;" data-action="blink">Blink</button>
+          <md-outlined-button class="mini-btn" style="margin-left:auto;" data-action="blink">Blink</md-outlined-button>
           ${!link || link.state !== 'READY'
-            ? `<button class="mini-btn fill" onclick="pairNewLamp()">Connect</button>`
+            ? `<md-filled-tonal-button class="mini-btn fill" onclick="pairNewLamp()">Connect</md-filled-tonal-button>`
             : `<span class="badge-ok">Connected</span>`}
-          <button class="mini-btn fill" data-action="assign">
+          <md-filled-tonal-button class="mini-btn fill" data-action="assign">
             Assign${targetSlotForAssign !== null ? ' → ' + escapeHtml(appState.slots[targetSlotForAssign]?.name || '') : ''}
-          </button>
+          </md-filled-tonal-button>
         </div>
       `;
       row.querySelector('[data-action="blink"]').addEventListener('click', () => blinkDevice(id));
@@ -1427,5 +1946,19 @@ function renderAll() {
 
   renderNowAndGridOnly();
 }
+
+Object.assign(window, {
+  openView,
+  togglePower,
+  selectAll,
+  syncSelection,
+  stopAllEffects,
+  toggleFxOpt,
+  changeFlashCount,
+  setFxMode,
+  setGrid,
+  setOffByte,
+  pairNewLamp,
+});
 
 renderAll();

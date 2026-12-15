@@ -17,13 +17,13 @@
   <div class="view active" id="viewMain">
     <div class="topbar">
       <h1>BeamCtl</h1>
-      <button class="chip empty" id="btnScanChip" onclick="openView('viewSetup')">
-        <span class="dot" id="topDot"></span>
+      <md-outlined-button class="chip empty" id="btnScanChip" onclick="openView('viewSetup')" has-icon>
+        <span class="dot" id="topDot" slot="icon"></span>
         <span id="topStatus">Set up · Scan</span>
-      </button>
-      <button class="power-btn on" id="btnPower" onclick="togglePower()" title="Power">
-        <span class="material-symbols-rounded">power_settings_new</span>
-      </button>
+      </md-outlined-button>
+      <md-filled-tonal-icon-button class="power-btn on" id="btnPower" toggle selected onclick="togglePower()" aria-label="Power">
+        <md-icon>power_settings_new</md-icon>
+      </md-filled-tonal-icon-button>
     </div>
 
     <div class="info-banner" id="iosBanner" style="display:none;">
@@ -43,21 +43,21 @@
 
     <div class="grid-wrap">
       <div class="lamp-grid" id="lampGrid"></div>
-      <button class="lock-fab" id="btnLock" title="Hold 3s to lock" style="display:none;">
-        <span class="material-symbols-rounded">lock</span>
-      </button>
+      <md-filled-tonal-icon-button class="lock-fab" id="btnLock" aria-label="Hold 3 seconds to lock" style="display:none;">
+        <md-icon>lock</md-icon>
+      </md-filled-tonal-icon-button>
     </div>
 
     <div class="sel-bar">
-      <button class="chip tonal" id="btnSelectAll" onclick="selectAll()">
-        <span class="material-symbols-rounded" style="font-size:18px;">check</span>
+      <md-filled-tonal-button class="chip tonal" id="btnSelectAll" onclick="selectAll()" has-icon>
+        <md-icon slot="icon">check</md-icon>
         <span>Select all</span>
-      </button>
+      </md-filled-tonal-button>
       <span class="sel-count" id="selCount">2 of 2</span>
-      <button class="chip" id="btnSync" onclick="syncSelection()" style="display:none;">
-        <span class="material-symbols-rounded" style="font-size:18px;">sync</span>
+      <md-outlined-button class="chip" id="btnSync" onclick="syncSelection()" has-icon style="display:none;">
+        <md-icon slot="icon">sync</md-icon>
         <span>Sync</span>
-      </button>
+      </md-outlined-button>
       <div class="sel-state" id="selState">
         <span class="dot green" id="stateDot"></span>
         <span id="stateText">On</span>
@@ -75,18 +75,18 @@
       <span class="sec-hint" id="ctHint">Hold to slide</span>
     </div>
     <div id="ctButtons" class="seg-row seg-3">
-      <button class="seg-btn active" data-ct="100">
-        <span class="material-symbols-rounded">wb_sunny</span>
+      <md-filled-tonal-button class="seg-btn active" data-ct="100" has-icon>
+        <md-icon slot="icon">wb_sunny</md-icon>
         <span>6000K</span>
-      </button>
-      <button class="seg-btn" data-ct="50">
-        <span class="material-symbols-rounded">cloud</span>
+      </md-filled-tonal-button>
+      <md-filled-tonal-button class="seg-btn" data-ct="50" has-icon>
+        <md-icon slot="icon">cloud</md-icon>
         <span>4300K</span>
-      </button>
-      <button class="seg-btn" data-ct="0">
-        <span class="material-symbols-rounded">rainy</span>
+      </md-filled-tonal-button>
+      <md-filled-tonal-button class="seg-btn" data-ct="0" has-icon>
+        <md-icon slot="icon">rainy</md-icon>
         <span>3000K</span>
-      </button>
+      </md-filled-tonal-button>
     </div>
     <div id="ctSliderWrap" class="inline-slider color-slider" style="display:none;">
       <div class="inline-slider-fill" id="ctSliderFill"></div>
@@ -100,10 +100,10 @@
       <span class="sec-hint" id="brHint">Hold to slide</span>
     </div>
     <div id="brButtons" class="seg-row seg-4">
-      <button class="seg-btn active" data-br="100">100%</button>
-      <button class="seg-btn" data-br="75">75%</button>
-      <button class="seg-btn" data-br="50">50%</button>
-      <button class="seg-btn" data-br="25">25%</button>
+      <md-filled-tonal-button class="seg-btn active" data-br="100">100%</md-filled-tonal-button>
+      <md-filled-tonal-button class="seg-btn" data-br="75">75%</md-filled-tonal-button>
+      <md-filled-tonal-button class="seg-btn" data-br="50">50%</md-filled-tonal-button>
+      <md-filled-tonal-button class="seg-btn" data-br="25">25%</md-filled-tonal-button>
     </div>
     <div id="brSliderWrap" class="inline-slider" style="display:none;">
       <div class="inline-slider-fill" id="brSliderFill"></div>
@@ -112,20 +112,20 @@
     </div>
 
     <div class="action-row">
-      <button class="big-btn" id="btnOpenEffects" onclick="openView('viewEffects')">Effects &amp; strobe</button>
-      <button class="big-btn stop" id="btnMainStop" onclick="stopAllEffects()" style="display:none;">
-        <span class="material-symbols-rounded filled">stop</span>
+      <md-filled-tonal-button class="big-btn" id="btnOpenEffects" onclick="openView('viewEffects')">Effects &amp; strobe</md-filled-tonal-button>
+      <md-filled-button class="big-btn stop" id="btnMainStop" onclick="stopAllEffects()" style="display:none;" has-icon>
+        <md-icon slot="icon" class="filled">stop</md-icon>
         <span>Stop</span>
-      </button>
+      </md-filled-button>
     </div>
   </div>
 
   <!-- ==================== EFFECTS VIEW ==================== -->
   <div class="view" id="viewEffects">
     <div class="topbar">
-      <button class="icon-btn" onclick="openView('viewMain')" title="Back">
-        <span class="material-symbols-rounded">arrow_back</span>
-      </button>
+      <md-icon-button class="icon-btn" onclick="openView('viewMain')" aria-label="Back">
+        <md-icon>arrow_back</md-icon>
+      </md-icon-button>
       <h1>Effects &amp; strobe</h1>
     </div>
 
@@ -140,36 +140,36 @@
     </div>
 
     <div class="seg-row seg-3">
-      <button class="seg-btn pill" id="optMulti" onclick="toggleFxOpt('multicolor')">
-        <span class="material-symbols-rounded">contrast</span>
+      <md-filled-tonal-button class="seg-btn pill" id="optMulti" onclick="toggleFxOpt('multicolor')" has-icon>
+        <md-icon slot="icon">contrast</md-icon>
         <span>Multicolor</span>
-      </button>
-      <button class="seg-btn pill" id="optAlt" onclick="toggleFxOpt('alternate')">
-        <span class="material-symbols-rounded">swap_horiz</span>
+      </md-filled-tonal-button>
+      <md-filled-tonal-button class="seg-btn pill" id="optAlt" onclick="toggleFxOpt('alternate')" has-icon>
+        <md-icon slot="icon">swap_horiz</md-icon>
         <span>Alternate</span>
-      </button>
-      <button class="seg-btn pill" id="optInv" onclick="toggleFxOpt('invert')">
-        <span class="material-symbols-rounded">invert_colors</span>
+      </md-filled-tonal-button>
+      <md-filled-tonal-button class="seg-btn pill" id="optInv" onclick="toggleFxOpt('invert')" has-icon>
+        <md-icon slot="icon">invert_colors</md-icon>
         <span>Invert</span>
-      </button>
+      </md-filled-tonal-button>
     </div>
 
     <div class="stepper">
       <span class="sec-title">Flashes per burst</span>
       <div class="step-ctrls">
-        <button class="step-btn" onclick="changeFlashCount(-1)">
-          <span class="material-symbols-rounded">remove</span>
-        </button>
+        <md-outlined-icon-button class="step-btn" onclick="changeFlashCount(-1)" aria-label="Fewer flashes">
+          <md-icon>remove</md-icon>
+        </md-outlined-icon-button>
         <span class="step-val" id="lblFlashCount">3</span>
-        <button class="step-btn" onclick="changeFlashCount(1)">
-          <span class="material-symbols-rounded">add</span>
-        </button>
+        <md-outlined-icon-button class="step-btn" onclick="changeFlashCount(1)" aria-label="More flashes">
+          <md-icon>add</md-icon>
+        </md-outlined-icon-button>
       </div>
     </div>
 
     <div class="seg-row seg-2">
-      <button class="seg-btn pill active" id="modeIndep" onclick="setFxMode('INDEPENDENT')">Per light</button>
-      <button class="seg-btn pill" id="modeSync" onclick="setFxMode('SYNCED')">Synced</button>
+      <md-filled-tonal-button class="seg-btn pill active" id="modeIndep" onclick="setFxMode('INDEPENDENT')">Per light</md-filled-tonal-button>
+      <md-filled-tonal-button class="seg-btn pill" id="modeSync" onclick="setFxMode('SYNCED')">Synced</md-filled-tonal-button>
     </div>
 
     <div>
@@ -178,7 +178,7 @@
         <span class="sec-hint" id="lblSpeedInfo">4.2 Hz · 240 ms</span>
       </div>
       <div class="slider-box">
-        <input type="range" id="fxSpeedSlider" min="0" max="100" value="55" />
+        <input type="range" id="fxSpeedSlider" min="0" max="100" value="62" aria-label="Effect speed" />
       </div>
       <div class="slider-ends">
         <span>Slow</span>
@@ -189,32 +189,32 @@
     <div class="sec-title">Effects</div>
     <div class="fx-grid" id="fxGrid"></div>
 
-    <button class="big-btn stop" style="width:100%;margin-top:6px;" onclick="stopAllEffects()">
-      <span class="material-symbols-rounded filled">stop</span>
+    <md-filled-button class="big-btn stop" style="width:100%;margin-top:6px;" onclick="stopAllEffects()" has-icon>
+      <md-icon slot="icon" class="filled">stop</md-icon>
       <span>Stop effects · normal lights</span>
-    </button>
+    </md-filled-button>
   </div>
 
   <!-- ==================== SETUP / SETTINGS VIEW ==================== -->
   <div class="view" id="viewSetup">
     <div class="topbar">
-      <button class="icon-btn" onclick="openView('viewMain')" title="Back">
-        <span class="material-symbols-rounded">arrow_back</span>
-      </button>
+      <md-icon-button class="icon-btn" onclick="openView('viewMain')" aria-label="Back">
+        <md-icon>arrow_back</md-icon>
+      </md-icon-button>
       <h1>Settings</h1>
-      <button class="chip" id="btnBlePair" onclick="pairNewLamp()">
-        <span class="material-symbols-rounded" style="font-size:18px;">bluetooth_searching</span>
+      <md-text-button class="chip" id="btnBlePair" onclick="pairNewLamp()" has-icon>
+        <md-icon slot="icon">bluetooth_searching</md-icon>
         <span>Scan</span>
-      </button>
+      </md-text-button>
     </div>
 
     <div class="sec-title" style="font-size:1.15rem;">Lamps</div>
     <div class="sec-title">Grid layout</div>
     <div class="seg-row seg-4" id="gridPresets">
-      <button class="seg-btn pill active" onclick="setGrid(1,2)">1x2</button>
-      <button class="seg-btn pill" onclick="setGrid(2,2)">2x2</button>
-      <button class="seg-btn pill" onclick="setGrid(1,4)">1x4</button>
-      <button class="seg-btn pill" onclick="setGrid(2,4)">2x4</button>
+      <md-filled-tonal-button class="seg-btn pill active" onclick="setGrid(1,2)">1x2</md-filled-tonal-button>
+      <md-filled-tonal-button class="seg-btn pill" onclick="setGrid(2,2)">2x2</md-filled-tonal-button>
+      <md-filled-tonal-button class="seg-btn pill" onclick="setGrid(1,4)">1x4</md-filled-tonal-button>
+      <md-filled-tonal-button class="seg-btn pill" onclick="setGrid(2,4)">2x4</md-filled-tonal-button>
     </div>
 
     <div class="sec-head">
@@ -240,15 +240,15 @@
       <div class="sec-title">Strobe "off" level</div>
       <div class="sec-hint">If your lights don't go dark during strobes, try 0x01.</div>
       <div class="seg-row seg-2">
-        <button class="seg-btn pill active" id="offByte0" onclick="setOffByte(0)">0x00 (off)</button>
-        <button class="seg-btn pill" id="offByte1" onclick="setOffByte(1)">0x01 (min)</button>
+        <md-filled-tonal-button class="seg-btn pill active" id="offByte0" onclick="setOffByte(0)">0x00 (off)</md-filled-tonal-button>
+        <md-filled-tonal-button class="seg-btn pill" id="offByte1" onclick="setOffByte(1)">0x01 (min)</md-filled-tonal-button>
       </div>
     </div>
 
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <span class="sec-title">Bluetooth log</span>
-        <button class="mini-btn" onclick="document.getElementById('bleLog').textContent=''">Clear</button>
+        <md-text-button class="mini-btn" onclick="document.getElementById('bleLog').textContent=''">Clear</md-text-button>
       </div>
       <div class="log-box" id="bleLog">Ready.</div>
     </div>
@@ -257,6 +257,6 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="app.js"></script>
+<script type="module" src="./src/main.js"></script>
 </body>
 </html>
