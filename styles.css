@@ -196,6 +196,13 @@
       min-height: 72px;
     }
 
+    #viewEffects > .now-card {
+      position: sticky;
+      top: max(12px, env(safe-area-inset-top));
+      z-index: 20;
+      box-shadow: 0 8px 20px rgb(0 0 0 / 55%);
+    }
+
     .now-label {
       font-size: 0.78rem;
       color: var(--muted);

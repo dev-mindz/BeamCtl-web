@@ -114,7 +114,9 @@
     <div class="action-row">
       <md-filled-tonal-button class="big-btn" id="btnOpenEffects" onclick="openView('viewEffects')">Effects &amp; strobe</md-filled-tonal-button>
       <md-filled-button class="big-btn stop" id="btnMainStop" onclick="stopAllEffects()" style="display:none;" has-icon>
-        <md-icon slot="icon" class="filled">stop</md-icon>
+        <svg class="native-stop-icon" slot="icon" viewBox="0 0 960 960" aria-hidden="true">
+          <path d="M240 640L240 320Q240 287 263.5 263.5Q287 240 320 240L640 240Q673 240 696.5 263.5Q720 287 720 320L720 640Q720 673 696.5 696.5Q673 720 640 720L320 720Q287 720 263.5 696.5Q240 673 240 640Z"/>
+        </svg>
         <span>Stop</span>
       </md-filled-button>
     </div>
@@ -190,7 +192,9 @@
     <div class="fx-grid" id="fxGrid"></div>
 
     <md-filled-button class="big-btn stop" style="width:100%;margin-top:6px;" onclick="stopAllEffects()" has-icon>
-      <md-icon slot="icon" class="filled">stop</md-icon>
+      <svg class="native-stop-icon" slot="icon" viewBox="0 0 960 960" aria-hidden="true">
+        <path d="M240 640L240 320Q240 287 263.5 263.5Q287 240 320 240L640 240Q673 240 696.5 263.5Q720 287 720 320L720 640Q720 673 696.5 696.5Q673 720 640 720L320 720Q287 720 263.5 696.5Q240 673 240 640Z"/>
+      </svg>
       <span>Stop effects · normal lights</span>
     </md-filled-button>
   </div>

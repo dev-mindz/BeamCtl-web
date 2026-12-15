@@ -1297,6 +1297,9 @@ function bindSliderHold(el, ms, input, onTap, onHold, onRelease) {
   const start = event => {
     if (locked || (event.pointerType === 'mouse' && event.button !== 0)) return;
     pointerId = event.pointerId;
+    if (event.isTrusted && typeof document.body.setPointerCapture === 'function') {
+      document.body.setPointerCapture(pointerId);
+    }
     currentX = event.clientX;
     held = false;
     cancelled = false;
@@ -1338,16 +1341,7 @@ function bindSliderHold(el, ms, input, onTap, onHold, onRelease) {
     pointerId = null;
   };
 
-  const leave = event => {
-    if (event.pointerId === pointerId && !held) {
-      clearTimeout(timer);
-      timer = null;
-      cancelled = true;
-    }
-  };
-
   el.addEventListener('pointerdown', start);
-  el.addEventListener('pointerleave', leave);
   window.addEventListener('pointermove', move);
   window.addEventListener('pointerup', end);
   window.addEventListener('pointercancel', cancel);
@@ -1482,7 +1476,8 @@ function changeFlashCount(delta) {
 
 document.getElementById('fxSpeedSlider').addEventListener('input', e => {
   fxSettings.speed = Number(e.target.value) / 100;
-  e.target.style.setProperty('--slider-progress', `${e.target.value}%`);
+  const progress = ((Number(e.target.value) - Number(e.target.min)) / (Number(e.target.max) - Number(e.target.min))) * 100;
+  e.target.style.setProperty('--slider-progress', `${progress}%`);
   const group = leadGroup;
   if (group) group.settings.speed = fxSettings.speed;
   renderAll();
